@@ -322,6 +322,42 @@
       </article>
     </section>
 
+    <!-- ALBUM DETAIL PAGE (BLOG STYLE) -->
+    <section id="view-album-detail" class="hidden max-w-3xl mx-auto space-y-6">
+      <div class="flex items-center justify-between gap-4">
+        <button onclick="goBackFromAlbum()" class="font-mono text-xs text-inkMuted hover:text-ink">← Back</button>
+        <div class="admin-only hidden flex items-center gap-2">
+          <button id="adetail-fav-btn" onclick="toggleFavorite(currentDetailId)" class="px-2.5 py-1 border border-border rounded font-mono text-[11px] hover:bg-surfaceHover">☆ Favorite</button>
+          <button onclick="editAlbum(currentDetailId)" class="px-2.5 py-1 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink">Edit Album</button>
+          <button onclick="deleteAlbum(currentDetailId)" class="px-2.5 py-1 border border-border rounded font-mono text-[11px] text-red-400 hover:bg-red-500/10">Delete</button>
+        </div>
+      </div>
+
+      <article class="bg-surface border border-border rounded overflow-hidden">
+        <div class="p-6 sm:p-8 border-b border-border flex flex-col sm:flex-row gap-6 items-start">
+          <img id="adetail-cover" src="" alt="" class="w-36 h-36 sm:w-44 sm:h-44 object-cover rounded border border-border bg-bg shrink-0" />
+          <div class="space-y-2 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="adetail-tier" class="px-2 py-0.5 rounded font-mono text-xs font-bold"></span>
+              <span id="adetail-date" class="font-mono text-[11px] text-inkMuted"></span>
+            </div>
+            <h1 id="adetail-title" class="text-2xl sm:text-3xl font-bold leading-tight"></h1>
+            <p id="adetail-meta" class="font-mono text-xs text-inkMuted"></p>
+            <p id="adetail-ratio" class="font-mono text-xs text-zinc-300 pt-1"></p>
+          </div>
+        </div>
+
+        <div id="adetail-review-wrap" class="p-6 sm:p-8 border-b border-border space-y-4">
+          <div id="adetail-review" class="text-sm sm:text-[15px] leading-relaxed text-zinc-300 space-y-4"></div>
+        </div>
+
+        <div id="adetail-songs-wrap" class="p-6 sm:p-8 space-y-4">
+          <h2 class="font-mono text-xs uppercase tracking-[0.18em] text-inkMuted border-b border-dashed border-border pb-2">Track Notes</h2>
+          <div id="adetail-songs" class="space-y-4"></div>
+        </div>
+      </article>
+    </section>
+
     <!-- CONTACT -->
     <section id="view-contact" class="hidden max-w-2xl mx-auto space-y-8">
       <div class="bg-surface border border-border rounded p-6 space-y-4">
@@ -459,25 +495,13 @@
         <div class="flex gap-4">
           <img id="detail-cover" src="" alt="" class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded border border-border bg-bg shrink-0" />
           <div>
-            <h2 id="detail-title" class="text-xl font-bold leading-tight"></h2>
-            <p id="detail-meta" class="font-mono text-xs text-inkMuted mt-1"></p>
-            <div class="flex items-center gap-2 mt-3">
-              <span id="detail-tier" class="px-2 py-0.5 rounded font-mono text-xs font-bold"></span>
-              <span id="detail-ratio" class="font-mono text-xs text-inkMuted"></span>
-            </div>
-          </div>
-        </div>
-        <button onclick="document.getElementById('modal-detail').classList.add('hidden')" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
+        <label class="font-mono text-[10px] uppercase text-inkMuted">Overall Album Thoughts (use ## Subheading, ### Small heading, ![caption](url))</label>
+        <textarea id="form-review" rows="6" placeholder="Write your full review here... Use ## for subheadings." class="input-field mt-1"></textarea>
       </div>
-      <p id="detail-review" class="text-sm text-zinc-300 leading-relaxed"></p>
-      <div id="detail-songs-wrap" class="space-y-2">
-        <h3 class="font-mono text-[10px] uppercase tracking-widest text-inkMuted">Liked Songs</h3>
-        <div id="detail-songs" class="space-y-1.5"></div>
-      </div>
-      <div class="admin-only hidden flex flex-wrap items-center gap-2 pt-4 border-t border-border">
-        <button id="detail-fav-btn" onclick="toggleFavorite(currentDetailId)" class="px-3 py-1.5 border border-border rounded font-mono text-xs hover:bg-surfaceHover">☆ Favorite</button>
-        <button onclick="editAlbum(currentDetailId)" class="px-3 py-1.5 border border-border rounded font-mono text-xs hover:bg-surfaceHover">Edit</button>
-        <button onclick="deleteAlbum(currentDetailId)" class="px-3 py-1.5 border border-border rounded font-mono text-xs text-red-400 hover:bg-red-500/10 ml-auto">Delete</button>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAlbumModal()" class="px-4 py-2 border border-border rounded font-mono text-xs text-inkMuted hover:text-ink">Cancel</button>
+        <button onclick="saveAlbum()" class="px-5 py-2 bg-ink text-bg rounded font-mono text-xs font-bold hover:bg-zinc-200">Save Album</button>
       </div>
     </div>
   </div>
@@ -591,6 +615,7 @@
     let submissions = [];
     let isAdmin = false;
     let currentTab = 'home';
+    let previousTab = 'albums';
     let artistSort = 'ratio';
     let editingAlbumId = null;
     let editingJournalId = null;
@@ -718,8 +743,12 @@
       document.querySelectorAll('.nav-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tab || (tab === 'journal-detail' && b.dataset.tab === 'journal'));
       });
+      if (tab !== 'album-detail' && tab !== 'journal-detail') previousTab = tab;
       window.scrollTo({ top: 0, behavior: 'instant' });
       renderAll();
+    }
+    function goBackFromAlbum() {
+      switchTab(previousTab || 'albums');
     }
 
     // --- JSONP HELPER FOR DEEZER ---
@@ -1125,9 +1154,16 @@
     }
     function formatJournalBody(text) {
       return escapeHTML(text).split(/\n\n+/).map(para => {
-        const img = para.trim().match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
+        const trimmed = para.trim();
+        if (trimmed.startsWith('### ')) {
+          return `<h3 class="text-base font-bold text-ink pt-3">${trimmed.slice(4)}</h3>`;
+        }
+        if (trimmed.startsWith('## ')) {
+          return `<h2 class="text-xl font-bold text-ink pt-4 border-b border-dashed border-border pb-1.5">${trimmed.slice(3)}</h2>`;
+        }
+        const img = trimmed.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
         if (img) return `<figure class="my-4"><img src="${img[2]}" alt="${img[1]}" class="w-full rounded border border-border" />${img[1] ? `<figcaption class="font-mono text-[10px] text-inkMuted mt-1.5">${img[1]}</figcaption>` : ''}</figure>`;
-        return `<p>${para.replace(/\n/g, '<br>')}</p>`;
+        return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
       }).join('');
     }
     function openJournalDetail(id) {
@@ -1314,35 +1350,49 @@
       if (!a) return;
       currentDetailId = id;
       const t = TIER_MAP[a.tier] || TIER_MAP.NR;
-      document.getElementById('detail-cover').src = a.cover || 'https://placehold.co/300x300/141418/52525b?text=NO+COVER';
-      document.getElementById('detail-title').textContent = a.title;
-      document.getElementById('detail-meta').textContent = `${a.artist}${a.year ? ' · ' + a.year : ''}${a.country ? ' · ' + a.country : ''}`;
-      const tierEl = document.getElementById('detail-tier');
+      document.getElementById('adetail-cover').src = a.cover || 'https://placehold.co/300x300/141418/52525b?text=NO+COVER';
+      document.getElementById('adetail-title').textContent = a.title;
+      document.getElementById('adetail-meta').textContent = `${a.artist}${a.year ? ' · ' + a.year : ''}${a.country ? ' · ' + a.country : ''}`;
+      const tierEl = document.getElementById('adetail-tier');
       tierEl.textContent = t.id;
       tierEl.style.background = t.bg; tierEl.style.color = t.color; tierEl.style.border = `1px solid ${t.border}`;
+      const d = getAlbumListens(a)[0];
+      document.getElementById('adetail-date').textContent = d ? `Listened ${d}` : '';
       const liked = (a.likedSongs || []).length;
       const total = parseInt(a.trackCount, 10) || 10;
-      document.getElementById('detail-ratio').textContent = `${liked}/${total} tracks liked (${((liked / total) * 100).toFixed(1)}%)`;
-      document.getElementById('detail-review').textContent = a.review || '';
-      document.getElementById('detail-songs').innerHTML = (a.likedSongs || []).map(s => `
-        <div class="px-3 py-1.5 bg-bg border border-border rounded text-xs">
-          <span class="font-medium">${escapeHTML(s.title)}</span>${s.note ? ` <span class="text-inkMuted">— ${escapeHTML(s.note)}</span>` : ''}
+      document.getElementById('adetail-ratio').textContent = `${liked}/${total} tracks liked (${((liked / total) * 100).toFixed(1)}%)`;
+
+      const revWrap = document.getElementById('adetail-review-wrap');
+      if (a.review && a.review.trim()) {
+        document.getElementById('adetail-review').innerHTML = formatJournalBody(a.review);
+        revWrap.classList.remove('hidden');
+      } else {
+        revWrap.classList.add('hidden');
+      }
+
+      const songs = a.likedSongs || [];
+      document.getElementById('adetail-songs-wrap').classList.toggle('hidden', !songs.length);
+      document.getElementById('adetail-songs').innerHTML = songs.map((s, idx) => `
+        <div class="border-l-2 border-border pl-4 py-1 space-y-1">
+          <h3 class="text-sm font-bold text-ink">${idx + 1}. ${escapeHTML(s.title)}</h3>
+          ${s.note ? `<p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${escapeHTML(s.note)}</p>` : ''}
         </div>`).join('');
-      document.getElementById('detail-fav-btn').textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
-      document.getElementById('modal-detail').classList.remove('hidden');
+
+      document.getElementById('adetail-fav-btn').textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
+      switchTab('album-detail');
     }
     function toggleFavorite(id) {
       const a = albums.find(x => x.id === id);
       if (!a) return;
       if (!a.favorite && albums.filter(x => x.favorite).length >= 4) return showToast('Max 4 favorites');
       a.favorite = !a.favorite;
-      document.getElementById('detail-fav-btn').textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
+      const favBtn = document.getElementById('adetail-fav-btn');
+      if (favBtn) favBtn.textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
       saveLocal(); pushToSupabase(); renderAll();
     }
     function editAlbum(id) {
       const a = albums.find(x => x.id === id);
       if (!a) return;
-      document.getElementById('modal-detail').classList.add('hidden');
       editingAlbumId = id;
       document.getElementById('modal-album-title').textContent = 'Edit Album';
       document.getElementById('form-title').value = a.title;
@@ -1361,8 +1411,8 @@
     }
     function deleteAlbum(id) {
       albums = albums.filter(x => x.id !== id);
-      document.getElementById('modal-detail').classList.add('hidden');
       saveLocal(); pushToSupabase(); renderAll();
+      goBackFromAlbum();
       showToast('Album deleted');
     }
 
