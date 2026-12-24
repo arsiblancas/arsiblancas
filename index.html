@@ -92,13 +92,82 @@
       padding-bottom: 8px;
       margin-bottom: 16px;
     }
+    .editor-textarea {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #e4e4e7;
+      font-size: 15px;
+      line-height: 1.8;
+      padding: 12px 14px;
+      border-radius: 6px;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .editor-textarea:hover {
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .editor-textarea:focus {
+      background: #0c0c0e;
+      border-color: #3f3f46;
+    }
+    .editor-textarea::placeholder {
+      color: #52525b;
+    }
+    .track-heading-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      color: #f4f4f5;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 4px 0;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .track-heading-input:focus {
+      border-bottom-color: #52525b;
+    }
+    .toolbar-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #9ca3af;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #27272e;
+      background: #0c0c0e;
+      transition: all 0.15s ease;
+    }
+    .toolbar-btn:hover {
+      color: #f4f4f5;
+      border-color: #52525b;
+      background: #1c1c22;
+    }
+    .mode-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+      color: #9ca3af;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: #f4f4f5; }
+    .mode-btn.active {
+      background: #f4f4f5;
+      color: #0c0c0e;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-bg text-ink">
   <div class="side-watermark hidden sm:block">ARSIBLANCAS</div>
 
+  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden px-4 py-2.5 bg-surface border border-border rounded text-xs font-mono text-ink shadow-xl"></div>
 
+  <!-- Top Navigation -->
   <header class="sticky top-0 z-40 bg-bg/90 backdrop-blur border-b border-border">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 overflow-x-auto">
@@ -122,7 +191,10 @@
     </div>
   </header>
 
+  <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- HOME -->
     <section id="view-home" class="space-y-10">
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div class="flex items-center gap-8">
@@ -138,6 +210,7 @@
         <div class="font-mono text-[10px] tracking-[0.2em] text-inkMuted uppercase">Personal Music Log &amp; Archive</div>
       </div>
 
+      <!-- 01 Favorites -->
       <div>
         <div class="section-rule">
           <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">01 / Favorite Albums (Top 4)</span>
@@ -148,6 +221,7 @@
         </p>
       </div>
 
+      <!-- 02 Recent Listens -->
       <div>
         <div class="section-rule">
           <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">02 / Recent Listens</span>
@@ -159,6 +233,7 @@
         </p>
       </div>
 
+      <!-- 03 Recent Reviews -->
       <div>
         <div class="section-rule">
           <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">03 / Recent Reviews</span>
@@ -166,6 +241,7 @@
         <div id="home-reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
+      <!-- Mini Charts: Ratings & Decades -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-surface border border-border rounded p-4">
           <div class="flex items-center justify-between mb-3">
@@ -187,6 +263,7 @@
         </div>
       </div>
 
+      <!-- 04 Latest Journal -->
       <div>
         <div class="section-rule">
           <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">04 / Latest Journal</span>
@@ -199,6 +276,7 @@
       </div>
     </section>
 
+    <!-- ALBUMS -->
     <section id="view-albums" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-xl font-bold tracking-tight">Albums</h1>
@@ -207,17 +285,20 @@
       <div id="albums-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
     </section>
 
+    <!-- WATCHLIST -->
     <section id="view-watchlist" class="hidden space-y-6">
       <h1 class="text-xl font-bold tracking-tight">Watchlist</h1>
       <div id="watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
     </section>
 
+    <!-- TIER LIST -->
     <section id="view-tiers" class="hidden space-y-6">
       <h1 class="text-xl font-bold tracking-tight">Tier List</h1>
       <div id="tiers-container" class="space-y-3"></div>
       <p class="font-mono text-[11px] text-inkMuted pt-2">* NR = Not Rated</p>
     </section>
 
+    <!-- TOP 100 ARTISTS -->
     <section id="view-artists" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-xl font-bold tracking-tight">Top 100 Artists</h1>
@@ -250,6 +331,7 @@
       </div>
     </section>
 
+    <!-- TOP COUNTRIES -->
     <section id="view-countries" class="hidden space-y-6">
       <h1 class="text-xl font-bold tracking-tight">Top Countries</h1>
       <div class="bg-surface border border-border rounded overflow-x-auto">
@@ -269,6 +351,7 @@
       </div>
     </section>
 
+    <!-- JOURNAL LIST -->
     <section id="view-journal" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <h1 class="text-xl font-bold tracking-tight">Journal</h1>
@@ -277,6 +360,7 @@
       <div id="journal-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
+    <!-- JOURNAL DETAIL -->
     <section id="view-journal-detail" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="flex items-center justify-between">
         <button onclick="switchTab('journal')" class="font-mono text-xs text-inkMuted hover:text-ink">← Back to Journal</button>
@@ -305,6 +389,7 @@
       </article>
     </section>
 
+    <!-- ALBUM DETAIL PAGE (BLOG STYLE) -->
     <section id="view-album-detail" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="flex items-center justify-between gap-4">
         <button onclick="goBackFromAlbum()" class="font-mono text-xs text-inkMuted hover:text-ink">← Back</button>
@@ -315,31 +400,181 @@
         </div>
       </div>
 
-      <article class="bg-surface border border-border rounded overflow-hidden">
-        <div class="p-6 sm:p-8 border-b border-border flex flex-col sm:flex-row gap-6 items-start">
-          <img id="adetail-cover" src="" alt="" class="w-36 h-36 sm:w-44 sm:h-44 object-cover rounded border border-border bg-bg shrink-0" />
-          <div class="space-y-2 min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="adetail-tier" class="px-2 py-0.5 rounded font-mono text-xs font-bold"></span>
-              <span id="adetail-date" class="font-mono text-[11px] text-inkMuted"></span>
+      <article id="adetail-article-content" class="bg-surface border border-border rounded overflow-hidden"></article>
+    </section>
+
+    <!-- FULL-PAGE ALBUM EDITOR (JOURNAL / BLOG COMPOSER) -->
+    <section id="view-album-editor" class="hidden space-y-6">
+      <!-- Sticky Editor Action Bar -->
+      <div class="sticky top-14 z-30 bg-bg/95 backdrop-blur border-b border-border -mx-4 sm:-mx-6 px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="closeAlbumEditor()" class="font-mono text-xs text-inkMuted hover:text-ink transition">← Cancel</button>
+            <span class="text-border">|</span>
+            <span id="editor-heading-label" class="font-mono text-xs uppercase tracking-widest text-ink font-bold">New Album Entry</span>
+          </div>
+
+          <div class="flex items-center border border-border rounded overflow-hidden bg-surface">
+            <button type="button" id="mode-btn-write" onclick="setEditorMode('write')" class="mode-btn active">Write</button>
+            <button type="button" id="mode-btn-split" onclick="setEditorMode('split')" class="mode-btn hidden lg:inline-block">Split</button>
+            <button type="button" id="mode-btn-preview" onclick="setEditorMode('preview')" class="mode-btn">Preview</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="form-fav-btn" onclick="toggleFormFavorite()" class="px-2.5 py-1.5 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink hover:bg-surfaceHover transition">☆ Favorite</button>
+            <button type="button" onclick="saveAlbum()" class="px-4 py-1.5 bg-ink text-bg rounded font-mono text-xs font-bold hover:bg-zinc-200 transition">Save Album</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Write / Split / Preview Grid -->
+      <div id="editor-layout-grid" class="max-w-4xl mx-auto grid grid-cols-1 gap-8 items-start">
+
+        <!-- WRITE PANE -->
+        <div id="editor-write-pane" class="space-y-8 min-w-0">
+
+          <!-- Quick Fill API Search -->
+          <div class="bg-surface border border-border rounded p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="api-search-input" class="font-mono text-[10px] tracking-[0.18em] uppercase text-inkMuted">Quick Fill from iTunes / Deezer</label>
+              <span class="font-mono text-[10px] text-inkMuted">Loads artwork, year &amp; tracklist</span>
             </div>
-            <h1 id="adetail-title" class="text-2xl sm:text-3xl font-bold leading-tight"></h1>
-            <p id="adetail-meta" class="font-mono text-xs text-inkMuted"></p>
-            <p id="adetail-ratio" class="font-mono text-xs text-zinc-300 pt-1"></p>
+            <div class="flex gap-2">
+              <input id="api-search-input" type="text" placeholder="e.g. Is This It The Strokes" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAlbumsAPI();}" class="input-field" />
+              <button type="button" onclick="searchAlbumsAPI()" class="px-4 py-2 bg-ink text-bg font-mono text-xs font-bold rounded shrink-0 hover:bg-zinc-200 transition">Search</button>
+            </div>
+            <div id="api-search-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Editorial Album Header Sheet -->
+          <div class="bg-surface border border-border rounded p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="inline-flex border border-border rounded overflow-hidden">
+                <button type="button" id="status-btn-listened" onclick="setFormStatus('listened')" class="px-4 py-1.5 font-mono text-[11px] bg-ink text-bg font-bold">Listened</button>
+                <button type="button" id="status-btn-watchlist" onclick="setFormStatus('watchlist')" class="px-4 py-1.5 font-mono text-[11px] text-inkMuted hover:text-ink">Watchlist</button>
+              </div>
+              <div id="editor-live-ratio" class="font-mono text-xs text-inkMuted">0/10 tracks liked (0.0%)</div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-6 items-start">
+              <div class="shrink-0 space-y-2 w-36 sm:w-44">
+                <img id="editor-cover-preview" src="https://placehold.co/400x400/141418/52525b?text=NO+COVER" alt="Album cover preview" class="w-36 h-36 sm:w-44 sm:h-44 object-cover rounded border border-border bg-bg" />
+              </div>
+
+              <div class="flex-1 min-w-0 w-full space-y-4">
+                <div>
+                  <input id="form-title" type="text" placeholder="Album Title *" oninput="schedulePreviewUpdate()" class="w-full bg-transparent border-b border-border focus:border-zinc-500 text-2xl sm:text-3xl font-bold text-ink placeholder:text-zinc-600 pb-2 outline-none" />
+                </div>
+                <div>
+                  <input id="form-artist" type="text" placeholder="Artist Name *" oninput="schedulePreviewUpdate()" class="w-full bg-transparent border-b border-border/60 focus:border-zinc-500 text-base text-zinc-300 placeholder:text-zinc-600 pb-1.5 outline-none font-mono" />
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                  <div>
+                    <label class="font-mono text-[10px] uppercase text-inkMuted">Year</label>
+                    <input id="form-year" type="number" placeholder="2001" oninput="schedulePreviewUpdate()" class="input-field mt-1" />
+                  </div>
+                  <div>
+                    <label class="font-mono text-[10px] uppercase text-inkMuted">Total Tracks</label>
+                    <input id="form-tracks" type="number" value="10" min="1" oninput="updateEditorStats(); schedulePreviewUpdate();" class="input-field mt-1" />
+                  </div>
+                  <div class="col-span-2 sm:col-span-2">
+                    <label class="font-mono text-[10px] uppercase text-inkMuted">Country</label>
+                    <input id="form-country" type="text" placeholder="USA, Iceland, International..." oninput="schedulePreviewUpdate()" class="input-field mt-1" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="font-mono text-[10px] uppercase text-inkMuted">Cover Image URL</label>
+                    <input id="form-cover" type="text" placeholder="https://..." oninput="updateEditorCoverPreview(); schedulePreviewUpdate();" class="input-field mt-1" />
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <label class="font-mono text-[10px] uppercase text-inkMuted">Listen Date (optional)</label>
+                      <button type="button" onclick="document.getElementById('form-date').value=''; schedulePreviewUpdate();" class="font-mono text-[10px] text-inkMuted hover:text-ink underline">Clear</button>
+                    </div>
+                    <input id="form-date" type="date" oninput="schedulePreviewUpdate()" class="input-field mt-1" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-dashed border-border space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="font-mono text-[10px] uppercase tracking-widest text-inkMuted">Tier Rating</label>
+                <span class="font-mono text-[10px] text-inkMuted">* NR = Not Rated</span>
+              </div>
+              <div id="form-tier-buttons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Full-Page Album Review Writing Canvas -->
+          <div class="bg-surface border border-border rounded p-6 sm:p-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-border pb-3">
+              <div>
+                <h2 class="font-mono text-xs uppercase tracking-[0.18em] text-ink font-bold">Album Review</h2>
+                <p class="font-mono text-[10px] text-inkMuted mt-0.5">Write freely — the page expands as you type.</p>
+              </div>
+              <span id="editor-review-wordcount" class="font-mono text-[10px] text-inkMuted">0 words</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="insertMarkdownSnippet('form-review', '## ', '', 'Heading')" class="toolbar-btn">## Heading</button>
+              <button type="button" onclick="insertMarkdownSnippet('form-review', '### ', '', 'Subheading')" class="toolbar-btn">### Subheading</button>
+              <button type="button" onclick="insertMarkdownSnippet('form-review', '**', '**', 'bold')" class="toolbar-btn">**Bold**</button>
+              <button type="button" onclick="insertMarkdownSnippet('form-review', '*', '*', 'italic')" class="toolbar-btn">*Italic*</button>
+              <button type="button" onclick="insertMarkdownSnippet('form-review', '> ', '', 'quote')" class="toolbar-btn">&gt; Quote</button>
+              <button type="button" onclick="openImageInserter('form-review')" class="toolbar-btn">+ Image</button>
+            </div>
+
+            <textarea id="form-review" rows="10" oninput="autoResizeTextarea(this); updateEditorStats(); schedulePreviewUpdate();" placeholder="Write your full album review here...&#10;&#10;Use ## for major sections, ### for subheadings, > for quotes, or + Image to embed photos inline." class="editor-textarea min-h-[280px] bg-bg/60 border border-border/70"></textarea>
+          </div>
+
+          <!-- Track-by-Track Subheadings & Long-Form Essays -->
+          <div class="bg-surface border border-border rounded p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-border pb-4">
+              <div>
+                <h2 class="font-mono text-xs uppercase tracking-[0.18em] text-ink font-bold">Tracks &amp; Song Essays</h2>
+                <p class="text-xs text-inkMuted mt-1">
+                  Every track you write under becomes a dedicated subheading section on the album page. Leave a track empty to keep it purely as a liked track.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <span id="editor-track-summary" class="font-mono text-[11px] text-inkMuted mr-1">0 tracks · 0 essays</span>
+                <button type="button" onclick="setAllTracksLiked(true)" class="toolbar-btn">Like All</button>
+                <button type="button" onclick="setAllTracksLiked(false)" class="toolbar-btn">Clear Likes</button>
+                <button type="button" onclick="addSongToForm(true)" class="px-3 py-1.5 bg-ink text-bg rounded font-mono text-[11px] font-bold hover:bg-zinc-200 transition">+ Add Track</button>
+              </div>
+            </div>
+
+            <div id="form-songs-list" class="space-y-5"></div>
+
+            <button type="button" onclick="addSongToForm(true)" class="w-full py-3 border border-dashed border-border rounded font-mono text-xs text-inkMuted hover:text-ink hover:border-zinc-500 hover:bg-bg/40 transition">
+              + Add Another Track Section
+            </button>
+          </div>
+
+          <!-- Bottom Save Bar -->
+          <div class="flex items-center justify-between gap-4 pt-2 pb-6">
+            <button type="button" onclick="closeAlbumEditor()" class="px-4 py-2.5 border border-border rounded font-mono text-xs text-inkMuted hover:text-ink transition">← Cancel</button>
+            <button type="button" onclick="saveAlbum()" class="px-6 py-2.5 bg-ink text-bg rounded font-mono text-xs font-bold uppercase tracking-wider hover:bg-zinc-200 transition">Save Album</button>
           </div>
         </div>
 
-        <div id="adetail-review-wrap" class="p-6 sm:p-8 border-b border-border space-y-4">
-          <div id="adetail-review" class="text-sm sm:text-[15px] leading-relaxed text-zinc-300 space-y-4"></div>
+        <!-- LIVE PREVIEW PANE -->
+        <div id="editor-preview-pane" class="hidden min-w-0">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-inkMuted mb-3 flex items-center justify-between">
+            <span>Live Page Preview</span>
+            <span>Exact layout as published</span>
+          </div>
+          <article id="editor-preview-content" class="bg-surface border border-border rounded overflow-hidden"></article>
         </div>
 
-        <div id="adetail-songs-wrap" class="p-6 sm:p-8 space-y-4">
-          <h2 class="font-mono text-xs uppercase tracking-[0.18em] text-inkMuted border-b border-dashed border-border pb-2">Track Notes</h2>
-          <div id="adetail-songs" class="space-y-4"></div>
-        </div>
-      </article>
+      </div>
     </section>
 
+    <!-- CONTACT -->
     <section id="view-contact" class="hidden max-w-2xl mx-auto space-y-8">
       <div class="bg-surface border border-border rounded p-6 space-y-4">
         <h1 class="text-xl font-bold tracking-tight">Submit / Contact</h1>
@@ -360,6 +595,7 @@
         <button onclick="submitContact()" class="w-full py-2.5 bg-ink text-bg font-mono text-xs font-bold uppercase tracking-widest rounded hover:bg-zinc-200 transition">Send Submission</button>
       </div>
 
+      <!-- Admin-only Inbox -->
       <div class="admin-only hidden space-y-3">
         <div class="section-rule">
           <span class="font-mono text-xs uppercase tracking-widest">Inbox</span>
@@ -368,8 +604,10 @@
         <div id="inbox-list" class="space-y-3"></div>
       </div>
     </section>
+
   </main>
 
+  <!-- Footer -->
   <footer class="border-t border-border mt-12">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between font-mono text-[11px] text-inkMuted">
       <div class="flex items-center gap-4">
@@ -380,88 +618,17 @@
     </div>
   </footer>
 
-  <!-- MODAL: ADD / EDIT ALBUM -->
-  <div id="modal-album" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface border border-border rounded w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
-      <div class="flex items-center justify-between">
-        <h2 id="modal-album-title" class="font-bold text-lg">Add Album</h2>
-        <button onclick="closeAlbumModal()" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
-      </div>
-
-      <div class="space-y-2">
-        <label class="font-mono text-[10px] tracking-widest uppercase text-inkMuted">Quick Fill from iTunes / Deezer</label>
-        <div class="flex gap-2">
-          <input id="api-search-input" type="text" placeholder="e.g. Is This It The Strokes" onkeydown="if(event.key==='Enter')searchAlbumsAPI()" class="input-field" />
-          <button onclick="searchAlbumsAPI()" class="px-4 py-2 bg-ink text-bg font-mono text-xs font-bold rounded shrink-0">Search</button>
-        </div>
-        <div id="api-search-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <button id="status-btn-listened" onclick="setFormStatus('listened')" class="py-2 font-mono text-xs rounded bg-ink text-bg font-bold">Listened</button>
-        <button id="status-btn-watchlist" onclick="setFormStatus('watchlist')" class="py-2 font-mono text-xs rounded border border-border text-inkMuted">Watchlist</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="font-mono text-[10px] uppercase text-inkMuted">Album Title *</label>
-          <input id="form-title" type="text" class="input-field mt-1" />
-        </div>
-        <div>
-          <label class="font-mono text-[10px] uppercase text-inkMuted">Artist *</label>
-          <input id="form-artist" type="text" class="input-field mt-1" />
-        </div>
-        <div>
-          <label class="font-mono text-[10px] uppercase text-inkMuted">Release Year</label>
-          <input id="form-year" type="number" class="input-field mt-1" />
-        </div>
-        <div>
-          <label class="font-mono text-[10px] uppercase text-inkMuted">Total Tracks</label>
-          <input id="form-tracks" type="number" value="10" class="input-field mt-1" />
-        </div>
-        <div>
-          <label class="font-mono text-[10px] uppercase text-inkMuted">Country</label>
-          <input id="form-country" type="text" placeholder="USA, Iceland, International..." class="input-field mt-1" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between">
-            <label class="font-mono text-[10px] uppercase text-inkMuted">Listen Date (optional)</label>
-            <button type="button" onclick="document.getElementById('form-date').value=''" class="font-mono text-[10px] text-inkMuted hover:text-ink underline">Clear</button>
-          </div>
-          <input id="form-date" type="date" class="input-field mt-1" />
-        </div>
-      </div>
-
-      <div>
-        <label class="font-mono text-[10px] uppercase text-inkMuted">Cover Image URL</label>
-        <input id="form-cover" type="text" placeholder="https://..." class="input-field mt-1" />
-      </div>
-
-      <div>
-        <label class="font-mono text-[10px] uppercase text-inkMuted">Tier Rating</label>
-        <div id="form-tier-buttons" class="flex flex-wrap gap-1.5 mt-1.5"></div>
-        <p class="font-mono text-[10px] text-inkMuted mt-1">* NR = Not Rated</p>
-      </div>
-
-      <div class="space-y-2">
-        <label class="font-mono text-[10px] uppercase text-inkMuted">Liked Songs &amp; Optional Notes</label>
-        <div class="flex gap-2">
-          <input id="song-title-input" type="text" placeholder="Song title..." class="input-field" />
-          <input id="song-note-input" type="text" placeholder="Optional note..." class="input-field" />
-          <button type="button" onclick="addSongToForm()" class="px-3 py-2 border border-border rounded font-mono text-xs hover:bg-surfaceHover shrink-0">+ Add</button>
-        </div>
-        <div id="form-songs-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-      </div>
-
-      <div>
-        <label class="font-mono text-[10px] uppercase text-inkMuted">Overall Album Thoughts (use ## Subheading, ### Small heading, ![caption](url))</label>
-        <textarea id="form-review" rows="6" placeholder="Write your full review here... Use ## for subheadings." class="input-field mt-1"></textarea>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeAlbumModal()" class="px-4 py-2 border border-border rounded font-mono text-xs text-inkMuted hover:text-ink">Cancel</button>
-        <button onclick="saveAlbum()" class="px-5 py-2 bg-ink text-bg rounded font-mono text-xs font-bold hover:bg-zinc-200">Save Album</button>
-      </div>
+  <!-- INLINE IMAGE INSERT BAR (NO browser prompt) -->
+  <div id="inline-image-bar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] hidden w-[92vw] max-w-xl bg-surface border border-zinc-600 rounded p-4 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between">
+      <span class="font-mono text-[11px] uppercase tracking-widest text-ink font-bold">Embed Image</span>
+      <button type="button" onclick="closeImageInserter()" class="text-inkMuted hover:text-ink text-lg leading-none">×</button>
+    </div>
+    <input id="img-insert-url" type="text" placeholder="https://image-url.jpg" class="input-field" />
+    <input id="img-insert-caption" type="text" placeholder="Caption (optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmImageInsert();}" class="input-field" />
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="closeImageInserter()" class="px-3 py-1.5 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink">Cancel</button>
+      <button type="button" onclick="confirmImageInsert()" class="px-4 py-1.5 bg-ink text-bg rounded font-mono text-[11px] font-bold hover:bg-zinc-200">Insert</button>
     </div>
   </div>
 
@@ -501,12 +668,19 @@
   </div>
 
   <script>
+    // --- SUPABASE ---
     const SUPABASE_URL = 'https://joawvzlzvksdfyuymbjq.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_vHN4I-qCe7gO61YAI5atDg_Wffgf5a5';
-    const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    let supabaseClient = null;
+    try {
+      if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      supabaseClient = null;
+    }
 
+    // --- CONSTANTS ---
     const TIERS = [
       { id: 'S',  score: 10,   color: '#eab308', bg: 'rgba(234,179,8,0.16)',   border: 'rgba(234,179,8,0.45)' },
       { id: 'A+', score: 9,    color: '#22c55e', bg: 'rgba(34,197,94,0.16)',   border: 'rgba(34,197,94,0.45)' },
@@ -565,6 +739,7 @@
       artistPhotos: {}
     };
 
+    // --- STATE ---
     let albums = [];
     let journalPosts = [];
     let artistPhotos = {};
@@ -579,12 +754,54 @@
     let currentJournalId = null;
     let formStatus = 'listened';
     let formTier = 'A';
+    let formFavorite = false;
     let formSongs = [];
+    let editorMode = 'write';
+    let editorReturnTab = 'albums';
+    let activeImageTarget = null;
     let subType = 'rec';
     let lastSearchResults = [];
 
+    // --- HELPERS ---
     function escapeHTML(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function countWords(text) {
+      const clean = String(text || '').trim();
+      return clean ? clean.split(/\s+/).length : 0;
+    }
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+    function resizeAllEditorTextareas() {
+      const rev = document.getElementById('form-review');
+      if (rev) autoResizeTextarea(rev);
+      document.querySelectorAll('#form-songs-list textarea').forEach(el => autoResizeTextarea(el));
+    }
+    function plainExcerpt(text) {
+      return String(text || '')
+        .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+        .replace(/^#{1,3}\s+/gm, '')
+        .replace(/^>\s+/gm, '')
+        .replace(/(\*\*|\*|`)/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function getNormalizedTracks(a) {
+      if (Array.isArray(a.tracks) && a.tracks.length) {
+        return a.tracks.map(s => ({
+          title: s.title || '',
+          note: s.note || '',
+          liked: s.liked !== false
+        }));
+      }
+      return (a.likedSongs || []).map(s => ({
+        title: s.title || '',
+        note: s.note || '',
+        liked: s.liked !== false
+      }));
     }
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -620,6 +837,7 @@
       artistPhotos = {};
     }
 
+    // --- SUPABASE SYNC ---
     async function loadFromSupabase() {
       if (!supabaseClient) return;
       try {
@@ -649,6 +867,7 @@
       } catch (e) {}
     }
 
+    // --- AUTH ---
     function applyAdminUI() {
       document.querySelectorAll('.admin-only').forEach(el => {
         el.classList.toggle('hidden', !isAdmin);
@@ -664,21 +883,27 @@
       document.getElementById('modal-auth').classList.remove('hidden');
     }
     async function adminSignIn() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) return showToast('Supabase unavailable');
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       const errEl = document.getElementById('auth-error');
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error || !data.session) {
-        errEl.textContent = error?.message || 'Login failed';
+      errEl.classList.add('hidden');
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error || !data?.session) {
+          errEl.textContent = error?.message || 'Login failed';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        isAdmin = true;
+        document.getElementById('modal-auth').classList.add('hidden');
+        applyAdminUI();
+        loadSubmissions();
+        showToast('Signed in as Admin');
+      } catch (err) {
+        errEl.textContent = err?.message || 'Connection error during login';
         errEl.classList.remove('hidden');
-        return;
       }
-      isAdmin = true;
-      document.getElementById('modal-auth').classList.add('hidden');
-      applyAdminUI();
-      loadSubmissions();
-      showToast('Signed in as Admin');
     }
     async function adminSignOut() {
       if (supabaseClient) await supabaseClient.auth.signOut();
@@ -687,6 +912,7 @@
       showToast('Signed out');
     }
 
+    // --- NAVIGATION ---
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
@@ -695,14 +921,21 @@
       document.querySelectorAll('.nav-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tab || (tab === 'journal-detail' && b.dataset.tab === 'journal'));
       });
-      if (tab !== 'album-detail' && tab !== 'journal-detail') previousTab = tab;
+      if (tab !== 'album-detail' && tab !== 'journal-detail' && tab !== 'album-editor') {
+        previousTab = tab;
+      }
+      if (tab !== 'album-editor') closeImageInserter();
       window.scrollTo({ top: 0, behavior: 'instant' });
       renderAll();
+      if (tab === 'album-editor') {
+        requestAnimationFrame(() => resizeAllEditorTextareas());
+      }
     }
     function goBackFromAlbum() {
       switchTab(previousTab || 'albums');
     }
 
+    // --- JSONP HELPER FOR DEEZER ---
     function jsonp(url) {
       return new Promise((resolve) => {
         const cb = 'dz_cb_' + Math.random().toString(36).slice(2);
@@ -783,25 +1016,35 @@
       document.getElementById('form-tracks').value = r.trackCount || 10;
       document.getElementById('form-cover').value = r.cover || '';
       document.getElementById('api-search-results').innerHTML = '';
+      updateEditorCoverPreview();
 
+      // Auto-fetch tracklist while preserving any existing notes by matching title
       let tracks = [];
       if (r.source === 'deezer') {
         const d = await jsonp(`https://api.deezer.com/album/${r.id}`);
         if (d?.release_date && !r.year) document.getElementById('form-year').value = d.release_date.slice(0, 4);
-        if (d?.tracks?.data) tracks = d.tracks.data.map(t => ({ title: t.title, note: '' }));
+        if (d?.tracks?.data) tracks = d.tracks.data.map(t => ({ title: t.title, note: '', liked: true }));
       } else {
         try {
           const res = await fetch(`https://itunes.apple.com/lookup?id=${r.id}&entity=song`);
           const d = await res.json();
-          tracks = (d.results || []).filter(x => x.wrapperType === 'track').map(t => ({ title: t.trackName, note: '' }));
+          tracks = (d.results || []).filter(x => x.wrapperType === 'track').map(t => ({ title: t.trackName, note: '', liked: true }));
         } catch (e) {}
       }
       if (tracks.length) {
-        formSongs = tracks;
+        const existingByTitle = new Map(
+          formSongs.map(s => [String(s.title || '').trim().toLowerCase(), s])
+        );
+        formSongs = tracks.map(t => {
+          const prev = existingByTitle.get(t.title.trim().toLowerCase());
+          return prev ? { ...t, note: prev.note || '', liked: prev.liked !== false } : t;
+        });
         document.getElementById('form-tracks').value = tracks.length;
         renderFormSongs();
         showToast(`Loaded ${tracks.length} tracks`);
       }
+      updateEditorStats();
+      schedulePreviewUpdate();
     }
 
     async function refreshMissingCovers() {
@@ -834,6 +1077,7 @@
       }
     }
 
+    // --- RENDERING ---
     function renderAlbumCard(a) {
       const t = TIER_MAP[a.tier] || TIER_MAP.NR;
       const cover = a.cover || 'https://placehold.co/400x400/141418/52525b?text=NO+COVER';
@@ -893,7 +1137,7 @@
               <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0" style="background:${t.bg};color:${t.color};border:1px solid ${t.border}">${t.id}</span>
             </div>
             <div class="font-mono text-[10px] text-inkMuted">${escapeHTML(a.artist)}</div>
-            <p class="text-xs text-zinc-400 line-clamp-2 mt-1">${escapeHTML(a.review)}</p>
+            <p class="text-xs text-zinc-400 line-clamp-2 mt-1">${escapeHTML(plainExcerpt(a.review))}</p>
           </div>
         </button>`;
       }).join('');
@@ -1007,15 +1251,23 @@
       }).join('');
     }
 
+    // Opens the album drawer below the Top 100 Artists table for the selected artist key.
     function openArtistDrawer(key) {
       const list = albums.filter(a => a.status === 'listened' && a.artist.trim().toLowerCase() === key);
       if (!list.length) return;
-      document.getElementById('artist-drawer-title').textContent = `Albums by ${list[0].artist}`;
-      document.getElementById('artist-drawer-grid').innerHTML = list.map(renderAlbumCard).join('');
-      document.getElementById('artist-drawer').classList.remove('hidden');
+      const titleEl = document.getElementById('artist-drawer-title');
+      const gridEl = document.getElementById('artist-drawer-grid');
+      const drawerEl = document.getElementById('artist-drawer');
+      if (!titleEl || !gridEl || !drawerEl) return;
+      titleEl.textContent = `Albums by ${list[0].artist}`;
+      gridEl.innerHTML = list.map(renderAlbumCard).join('');
+      drawerEl.classList.remove('hidden');
     }
 
+    // Aggregates listened albums by country and populates the Top Countries table.
     function renderCountries() {
+      const tbody = document.getElementById('countries-tbody');
+      if (!tbody) return;
       const map = {};
       albums.filter(a => a.status === 'listened').forEach(a => {
         const name = (a.country || 'International').trim() || 'International';
@@ -1033,10 +1285,10 @@
         tierAvg: r.scoreCount ? r.scoreSum / r.scoreCount : 0
       })).sort((a, b) => b.ratio - a.ratio);
 
-      document.getElementById('countries-tbody').innerHTML = rows.map((r, i) => {
+      tbody.innerHTML = rows.map((r, i) => {
         const code = countryCode(r.name);
         const flagImg = code
-          ? `<img src="https://flagcdn.com/w80/${code}.png" alt="${escapeHTML(r.name)}" class="w-8 h-5 object-cover rounded-sm opacity-45 shrink-0 border border-white/10" />`
+          ? `<img src="https://flagcdn.com/w80/${code}.png" alt="${escapeHTML(r.name)}" onerror="this.style.display='none'" class="w-8 h-5 object-cover rounded-sm opacity-45 shrink-0 border border-white/10" />`
           : '';
         return `
         <tr class="hover:bg-surfaceHover transition">
@@ -1089,7 +1341,7 @@
             <span>${escapeHTML(p.date || '')}</span>
           </div>
           <h3 class="font-bold text-base leading-snug">${escapeHTML(p.title)}</h3>
-          <p class="text-xs text-zinc-400 line-clamp-3 flex-1">${escapeHTML(p.body)}</p>
+          <p class="text-xs text-zinc-400 line-clamp-3 flex-1">${escapeHTML(plainExcerpt(p.body))}</p>
           <div class="pt-2 flex items-center justify-between font-mono text-[11px] text-inkMuted">
             <button type="button" onclick="event.stopPropagation(); toggleJournalLike('${p.id}')" class="hover:text-ink transition">${liked ? '♥' : '♡'}${likes > 0 ? ' ' + likes : ''}</button>
             ${isAdmin ? `<span>${p.views || 0} views</span>` : ''}
@@ -1100,19 +1352,69 @@
     function renderJournal() {
       document.getElementById('journal-list').innerHTML = journalPosts.map(renderJournalCard).join('');
     }
+    function applyInlineMarkdown(escapedLine) {
+      return escapedLine
+        .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-bg border border-border font-mono text-[13px] text-zinc-200">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-ink">$1</strong>')
+        .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em class="italic text-zinc-200">$2</em>');
+    }
     function formatJournalBody(text) {
-      return escapeHTML(text).split(/\n\n+/).map(para => {
-        const trimmed = para.trim();
+      if (!text || !String(text).trim()) return '';
+      const lines = escapeHTML(String(text).replace(/\r\n/g, '\n')).split('\n');
+      const blocks = [];
+      let para = [];
+      let quote = [];
+
+      const flushPara = () => {
+        if (para.length) {
+          blocks.push(`<p class="leading-[1.85] text-zinc-300">${applyInlineMarkdown(para.join('<br>'))}</p>`);
+          para = [];
+        }
+      };
+      const flushQuote = () => {
+        if (quote.length) {
+          blocks.push(`<blockquote class="border-l-2 border-zinc-500 pl-4 py-1 italic text-zinc-400 leading-[1.8]">${applyInlineMarkdown(quote.join('<br>'))}</blockquote>`);
+          quote = [];
+        }
+      };
+
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+        if (!trimmed) {
+          flushPara();
+          flushQuote();
+          continue;
+        }
         if (trimmed.startsWith('### ')) {
-          return `<h3 class="text-base font-bold text-ink pt-3">${trimmed.slice(4)}</h3>`;
+          flushPara();
+          flushQuote();
+          blocks.push(`<h3 class="text-base sm:text-lg font-bold text-ink pt-3">${applyInlineMarkdown(trimmed.slice(4))}</h3>`);
+          continue;
         }
         if (trimmed.startsWith('## ')) {
-          return `<h2 class="text-xl font-bold text-ink pt-4 border-b border-dashed border-border pb-1.5">${trimmed.slice(3)}</h2>`;
+          flushPara();
+          flushQuote();
+          blocks.push(`<h2 class="text-xl sm:text-2xl font-bold text-ink pt-5 border-b border-dashed border-border pb-1.5">${applyInlineMarkdown(trimmed.slice(3))}</h2>`);
+          continue;
+        }
+        if (trimmed.startsWith('&gt; ')) {
+          flushPara();
+          quote.push(trimmed.slice(5));
+          continue;
         }
         const img = trimmed.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
-        if (img) return `<figure class="my-4"><img src="${img[2]}" alt="${img[1]}" class="w-full rounded border border-border" />${img[1] ? `<figcaption class="font-mono text-[10px] text-inkMuted mt-1.5">${img[1]}</figcaption>` : ''}</figure>`;
-        return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
-      }).join('');
+        if (img) {
+          flushPara();
+          flushQuote();
+          blocks.push(`<figure class="my-5"><img src="${img[2]}" alt="${img[1]}" class="w-full rounded border border-border bg-bg" />${img[1] ? `<figcaption class="font-mono text-[10px] text-inkMuted mt-2">${img[1]}</figcaption>` : ''}</figure>`);
+          continue;
+        }
+        flushQuote();
+        para.push(rawLine);
+      }
+      flushPara();
+      flushQuote();
+      return blocks.join('\n');
     }
     function openJournalDetail(id) {
       const p = journalPosts.find(x => x.id === id);
@@ -1195,8 +1497,12 @@
         date: new Date().toISOString().slice(0, 10)
       };
       if (supabaseClient) {
-        const { error } = await supabaseClient.from('submissions').insert(item);
-        if (error) return showToast('Error sending submission');
+        try {
+          const { error } = await supabaseClient.from('submissions').insert(item);
+          if (error) return showToast('Error sending submission');
+        } catch (e) {
+          return showToast('Error sending submission');
+        }
       }
       document.getElementById('sub-message').value = '';
       document.getElementById('sub-album').value = '';
@@ -1217,40 +1523,402 @@
         : '<p class="text-xs italic text-inkMuted text-center py-6 border border-dashed border-border rounded">No submissions yet.</p>';
     }
     async function deleteSubmission(id) {
-      if (supabaseClient && isAdmin) await supabaseClient.from('submissions').delete().eq('id', id);
+      if (supabaseClient && isAdmin) {
+        try {
+          await supabaseClient.from('submissions').delete().eq('id', id);
+        } catch (e) {
+          return showToast('Error deleting submission');
+        }
+      }
       submissions = submissions.filter(x => x.id !== id);
       renderInbox();
+    }
+    // --- FULL-PAGE ALBUM EDITOR & BLOG DETAIL ---
+    function setEditorMode(mode) {
+      editorMode = mode;
+      const grid = document.getElementById('editor-layout-grid');
+      const writePane = document.getElementById('editor-write-pane');
+      const previewPane = document.getElementById('editor-preview-pane');
+
+      ['write', 'split', 'preview'].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        if (btn) btn.classList.toggle('active', m === mode);
+      });
+
+      if (mode === 'write') {
+        grid.className = 'max-w-4xl mx-auto grid grid-cols-1 gap-8 items-start';
+        writePane.classList.remove('hidden');
+        previewPane.classList.add('hidden');
+        requestAnimationFrame(() => resizeAllEditorTextareas());
+      } else if (mode === 'preview') {
+        grid.className = 'max-w-3xl mx-auto grid grid-cols-1 gap-8 items-start';
+        writePane.classList.add('hidden');
+        previewPane.classList.remove('hidden');
+        previewPane.className = 'min-w-0';
+        updateEditorPreview();
+      } else {
+        grid.className = 'max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-start';
+        writePane.classList.remove('hidden');
+        previewPane.classList.remove('hidden');
+        previewPane.className = 'min-w-0 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto';
+        updateEditorPreview();
+        requestAnimationFrame(() => resizeAllEditorTextareas());
+      }
     }
 
     function setFormStatus(s) {
       formStatus = s;
-      document.getElementById('status-btn-listened').className = s === 'listened' ? 'py-2 font-mono text-xs rounded bg-ink text-bg font-bold' : 'py-2 font-mono text-xs rounded border border-border text-inkMuted';
-      document.getElementById('status-btn-watchlist').className = s === 'watchlist' ? 'py-2 font-mono text-xs rounded bg-ink text-bg font-bold' : 'py-2 font-mono text-xs rounded border border-border text-inkMuted';
+      document.getElementById('status-btn-listened').className = s === 'listened'
+        ? 'px-4 py-1.5 font-mono text-[11px] bg-ink text-bg font-bold'
+        : 'px-4 py-1.5 font-mono text-[11px] text-inkMuted hover:text-ink';
+      document.getElementById('status-btn-watchlist').className = s === 'watchlist'
+        ? 'px-4 py-1.5 font-mono text-[11px] bg-ink text-bg font-bold'
+        : 'px-4 py-1.5 font-mono text-[11px] text-inkMuted hover:text-ink';
+      schedulePreviewUpdate();
     }
+
+    function updateFormFavButton() {
+      const btn = document.getElementById('form-fav-btn');
+      if (!btn) return;
+      btn.textContent = formFavorite ? '★ Favorited' : '☆ Favorite';
+      btn.className = formFavorite
+        ? 'px-2.5 py-1.5 border border-yellow-500/50 bg-yellow-500/10 rounded font-mono text-[11px] text-yellow-400 transition'
+        : 'px-2.5 py-1.5 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink hover:bg-surfaceHover transition';
+    }
+
+    function toggleFormFavorite() {
+      const otherFavs = albums.filter(x => x.favorite && x.id !== editingAlbumId).length;
+      if (!formFavorite && otherFavs >= 4) return showToast('Max 4 favorites');
+      formFavorite = !formFavorite;
+      updateFormFavButton();
+      schedulePreviewUpdate();
+    }
+
+    function updateEditorCoverPreview() {
+      const url = (document.getElementById('form-cover').value || '').trim();
+      const img = document.getElementById('editor-cover-preview');
+      if (!img) return;
+      img.src = url || 'https://placehold.co/400x400/141418/52525b?text=NO+COVER';
+    }
+
     function renderFormTiers() {
       document.getElementById('form-tier-buttons').innerHTML = TIERS.map(t => {
         const active = formTier === t.id;
-        return `<button type="button" onclick="formTier='${t.id}'; renderFormTiers();" class="px-3 py-1 rounded font-mono text-xs font-bold border transition" style="${active ? `background:${t.bg};color:${t.color};border-color:${t.border}` : 'border-color:#27272e;color:#9ca3af'}">${t.id}</button>`;
+        return `<button type="button" onclick="formTier='${t.id}'; renderFormTiers(); schedulePreviewUpdate();" class="px-3.5 py-1.5 rounded font-mono text-xs font-bold border transition" style="${active ? `background:${t.bg};color:${t.color};border-color:${t.border}` : 'border-color:#27272e;color:#9ca3af'}">${t.id}</button>`;
       }).join('');
     }
+
+    function getDraftAlbumObject() {
+      const d = document.getElementById('form-date').value;
+      const cleanTracks = formSongs.map((s, idx) => ({
+        title: String(s.title || '').trim() || `Track ${idx + 1}`,
+        note: String(s.note || ''),
+        liked: s.liked !== false
+      }));
+      return {
+        id: editingAlbumId || 'preview-draft',
+        status: formStatus,
+        favorite: formFavorite,
+        title: document.getElementById('form-title').value.trim() || 'Untitled Album',
+        artist: document.getElementById('form-artist').value.trim() || 'Artist',
+        year: parseInt(document.getElementById('form-year').value, 10) || '',
+        trackCount: parseInt(document.getElementById('form-tracks').value, 10) || 10,
+        country: document.getElementById('form-country').value.trim() || 'International',
+        cover: document.getElementById('form-cover').value.trim(),
+        tier: formTier,
+        review: document.getElementById('form-review').value,
+        tracks: cleanTracks,
+        likedSongs: cleanTracks.filter(s => s.liked),
+        listens: d ? [d] : []
+      };
+    }
+
+    function updateEditorStats() {
+      const revWords = countWords(document.getElementById('form-review').value);
+      const revCountEl = document.getElementById('editor-review-wordcount');
+      if (revCountEl) revCountEl.textContent = `${revWords} word${revWords === 1 ? '' : 's'}`;
+
+      const total = parseInt(document.getElementById('form-tracks').value, 10) || 10;
+      const liked = formSongs.filter(s => s.liked !== false && (s.title || '').trim() !== '').length;
+      const essays = formSongs.filter(s => (s.note || '').trim().length > 0).length;
+
+      const ratioEl = document.getElementById('editor-live-ratio');
+      if (ratioEl) {
+        const pct = total ? ((liked / total) * 100).toFixed(1) : '0.0';
+        ratioEl.textContent = `${liked}/${total} tracks liked (${pct}%)`;
+      }
+      const sumEl = document.getElementById('editor-track-summary');
+      if (sumEl) {
+        sumEl.textContent = `${formSongs.length} track${formSongs.length === 1 ? '' : 's'} · ${essays} essay${essays === 1 ? '' : 's'}`;
+      }
+    }
+
+    function schedulePreviewUpdate() {
+      if (editorMode === 'write') return;
+      clearTimeout(window._previewTimer);
+      window._previewTimer = setTimeout(updateEditorPreview, 120);
+    }
+
+    function updateEditorPreview() {
+      const container = document.getElementById('editor-preview-content');
+      if (!container) return;
+      container.innerHTML = buildAlbumArticleHTML(getDraftAlbumObject(), 'preview');
+    }
+
+    function jumpToTrackSection(anchorId) {
+      const el = document.getElementById(anchorId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function buildAlbumArticleHTML(a, prefix = 'detail') {
+      const t = TIER_MAP[a.tier] || TIER_MAP.NR;
+      const cover = a.cover || 'https://placehold.co/400x400/141418/52525b?text=NO+COVER';
+      const d = getAlbumListens(a)[0];
+      const tracks = getNormalizedTracks(a);
+      const likedTracks = tracks.filter(s => s.liked !== false);
+      const total = parseInt(a.trackCount, 10) || 10;
+      const pct = total ? ((likedTracks.length / total) * 100).toFixed(1) : '0.0';
+
+      const essayTracks = tracks
+        .map((s, idx) => ({ ...s, num: idx + 1 }))
+        .filter(s => s.note && s.note.trim().length > 0);
+      const compactLikedTracks = tracks
+        .map((s, idx) => ({ ...s, num: idx + 1 }))
+        .filter(s => s.liked !== false && !(s.note && s.note.trim().length > 0));
+
+      const hasReview = a.review && a.review.trim().length > 0;
+
+      const tocHTML = essayTracks.length >= 2 ? `
+        <nav class="bg-bg/70 border border-border rounded p-4 space-y-2">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-inkMuted">In This Piece</div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+            ${essayTracks.map(s => {
+              const aid = `${prefix}-track-${s.num}`;
+              return `<button type="button" onclick="jumpToTrackSection('${aid}')" class="font-mono text-xs text-zinc-300 hover:text-ink underline decoration-border underline-offset-4 transition">${String(s.num).padStart(2, '0')}. ${escapeHTML(s.title)}</button>`;
+            }).join('')}
+          </div>
+        </nav>` : '';
+
+      const essaysHTML = essayTracks.length ? `
+        <div class="space-y-10">
+          ${essayTracks.map(s => {
+            const aid = `${prefix}-track-${s.num}`;
+            return `
+            <section id="${aid}" class="scroll-mt-24 space-y-4">
+              <div class="border-b border-dashed border-border pb-2.5 space-y-1">
+                <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+                  <span>Track ${String(s.num).padStart(2, '0')}</span>
+                  ${s.liked !== false ? '<span class="text-rose-400">♥ Liked</span>' : ''}
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-ink leading-snug">${escapeHTML(s.title)}</h3>
+              </div>
+              <div class="text-[15px] leading-[1.85] text-zinc-300 space-y-4">
+                ${formatJournalBody(s.note)}
+              </div>
+            </section>`;
+          }).join('')}
+        </div>` : '';
+
+      const compactLikedHTML = compactLikedTracks.length ? `
+        <div class="space-y-3 ${essayTracks.length ? 'pt-6 border-t border-dashed border-border' : ''}">
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-inkMuted">${essayTracks.length ? 'Also Liked Tracks' : 'Liked Tracks'}</div>
+          <div class="flex flex-wrap gap-2">
+            ${compactLikedTracks.map(s => `
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-bg border border-border rounded text-xs text-zinc-300">
+                <span class="font-mono text-[10px] text-inkMuted">${String(s.num).padStart(2, '0')}</span>
+                <span>${escapeHTML(s.title)}</span>
+              </span>
+            `).join('')}
+          </div>
+        </div>` : '';
+
+      const hasTracksSection = essayTracks.length > 0 || compactLikedTracks.length > 0;
+
+      return `
+        <div class="p-6 sm:p-8 border-b border-border flex flex-col sm:flex-row gap-6 items-start">
+          <img src="${escapeHTML(cover)}" alt="${escapeHTML(a.title)}" class="w-36 h-36 sm:w-44 sm:h-44 object-cover rounded border border-border bg-bg shrink-0" />
+          <div class="space-y-2 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded font-mono text-xs font-bold" style="background:${t.bg};color:${t.color};border:1px solid ${t.border}">${t.id}</span>
+              ${a.favorite ? '<span class="px-2 py-0.5 rounded font-mono text-[10px] text-yellow-400 border border-yellow-500/40 bg-yellow-500/10">★ Favorite</span>' : ''}
+              ${d ? `<span class="font-mono text-[11px] text-inkMuted">Listened ${escapeHTML(d)}</span>` : ''}
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold leading-tight">${escapeHTML(a.title)}</h1>
+            <p class="font-mono text-xs text-inkMuted">${escapeHTML(a.artist)}${a.year ? ' · ' + a.year : ''}${a.country ? ' · ' + escapeHTML(a.country) : ''}</p>
+            <p class="font-mono text-xs text-zinc-300 pt-1">${likedTracks.length}/${total} tracks liked (${pct}%)</p>
+          </div>
+        </div>
+
+        ${(hasReview || tocHTML) ? `
+          <div class="p-6 sm:p-8 border-b border-border space-y-6">
+            ${hasReview ? `<div class="text-[15px] leading-[1.85] text-zinc-300 space-y-4">${formatJournalBody(a.review)}</div>` : ''}
+            ${tocHTML}
+          </div>
+        ` : ''}
+
+        ${hasTracksSection ? `
+          <div class="p-6 sm:p-8 space-y-8">
+            <h2 class="font-mono text-xs uppercase tracking-[0.2em] text-inkMuted border-b border-border pb-2">
+              ${essayTracks.length ? 'Track-by-Track' : 'Liked Songs'}
+            </h2>
+            ${essaysHTML}
+            ${compactLikedHTML}
+          </div>
+        ` : (!hasReview ? `<div class="p-8 text-center font-mono text-xs text-inkMuted italic">Start writing your review or add track essays to preview your page.</div>` : '')}
+      `;
+    }
+
+    function insertMarkdownSnippet(targetId, before, after, placeholder) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const start = el.selectionStart || 0;
+      const end = el.selectionEnd || 0;
+      const selected = el.value.slice(start, end) || placeholder;
+      const insertion = `${before}${selected}${after}`;
+      el.value = el.value.slice(0, start) + insertion + el.value.slice(end);
+      el.focus();
+      el.setSelectionRange(start + before.length, start + before.length + selected.length);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function openImageInserter(targetId) {
+      activeImageTarget = targetId;
+      document.getElementById('img-insert-url').value = '';
+      document.getElementById('img-insert-caption').value = '';
+      document.getElementById('inline-image-bar').classList.remove('hidden');
+      document.getElementById('img-insert-url').focus();
+    }
+    function closeImageInserter() {
+      activeImageTarget = null;
+      document.getElementById('inline-image-bar').classList.add('hidden');
+    }
+    function confirmImageInsert() {
+      const url = document.getElementById('img-insert-url').value.trim();
+      const caption = document.getElementById('img-insert-caption').value.trim();
+      if (!url) return showToast('Enter an image URL');
+      if (!/^https?:\/\//i.test(url)) return showToast('URL must start with https:// or http://');
+      const targetId = activeImageTarget;
+      closeImageInserter();
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const md = `\n\n![${caption}](${url})\n\n`;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + md + el.value.slice(end);
+      el.focus();
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
     function renderFormSongs() {
-      document.getElementById('form-songs-list').innerHTML = formSongs.map((s, i) => `
-        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-bg border border-border rounded text-xs">
-          <div class="truncate"><span class="font-medium">${escapeHTML(s.title)}</span>${s.note ? ` <span class="text-inkMuted">— ${escapeHTML(s.note)}</span>` : ''}</div>
-          <button type="button" onclick="formSongs.splice(${i},1); renderFormSongs();" class="text-inkMuted hover:text-red-400">×</button>
-        </div>`).join('');
+      const listEl = document.getElementById('form-songs-list');
+      if (!listEl) return;
+
+      if (!formSongs.length) {
+        listEl.innerHTML = `<div class="text-xs font-mono text-inkMuted text-center py-6 border border-dashed border-border rounded">No tracks added yet. Use Quick Fill above or click "+ Add Track" to create a track subheading.</div>`;
+        updateEditorStats();
+        return;
+      }
+
+      listEl.innerHTML = formSongs.map((s, i) => {
+        const liked = s.liked !== false;
+        const wc = countWords(s.note);
+        const hasText = (s.note || '').trim().length > 0;
+        return `
+        <div class="bg-bg/70 border border-border rounded p-4 sm:p-5 space-y-3 hover:border-zinc-700 transition">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 border-b border-dashed border-border/80 pb-2.5">
+            <span class="font-mono text-xs text-inkMuted shrink-0 w-6">${String(i + 1).padStart(2, '0')}</span>
+            <input type="text" value="${escapeHTML(s.title)}" placeholder="Track title (becomes subheading)..." oninput="updateTrackField(${i}, 'title', this.value)" class="track-heading-input flex-1 min-w-[160px]" />
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="track-like-${i}" onclick="toggleTrackLike(${i})" class="px-2.5 py-1 rounded font-mono text-[10px] border transition ${liked ? 'border-rose-500/40 bg-rose-500/10 text-rose-300' : 'border-border text-inkMuted hover:text-ink'}">${liked ? '♥ Liked' : '♡ Like'}</button>
+              <button type="button" onclick="openImageInserter('track-note-${i}')" title="Embed image in this track section" class="toolbar-btn">+ Img</button>
+              <button type="button" onclick="moveTrack(${i}, -1)" title="Move up" class="toolbar-btn ${i === 0 ? 'opacity-30 pointer-events-none' : ''}">↑</button>
+              <button type="button" onclick="moveTrack(${i}, 1)" title="Move down" class="toolbar-btn ${i === formSongs.length - 1 ? 'opacity-30 pointer-events-none' : ''}">↓</button>
+              <button type="button" onclick="removeTrack(${i})" title="Remove track" class="toolbar-btn hover:text-red-400">×</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <textarea id="track-note-${i}" rows="${hasText ? 4 : 1}" placeholder="Write under this track subheading... (supports ## / ### / **bold** / *italic* / > quote / images)" oninput="updateTrackField(${i}, 'note', this.value, this)" onfocus="this.classList.add('min-h-[140px]'); autoResizeTextarea(this);" onblur="if(!this.value.trim()){this.classList.remove('min-h-[140px]'); autoResizeTextarea(this);}" class="editor-textarea ${hasText ? 'min-h-[140px]' : 'min-h-[48px]'}">${escapeHTML(s.note || '')}</textarea>
+            <div class="flex items-center justify-between px-1 font-mono text-[10px] text-inkMuted">
+              <span>${hasText ? 'Subheading section enabled' : 'Empty = liked track chip only'}</span>
+              <span id="track-wc-${i}">${wc ? wc + ' words' : ''}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      updateEditorStats();
+      requestAnimationFrame(() => resizeAllEditorTextareas());
     }
-    function addSongToForm() {
-      const t = document.getElementById('song-title-input').value.trim();
-      if (!t) return;
-      formSongs.push({ title: t, note: document.getElementById('song-note-input').value.trim() });
-      document.getElementById('song-title-input').value = '';
-      document.getElementById('song-note-input').value = '';
+
+    function updateTrackField(idx, field, value, el = null) {
+      if (!formSongs[idx]) return;
+      formSongs[idx][field] = value;
+      if (el) autoResizeTextarea(el);
+      if (field === 'note') {
+        const wc = countWords(value);
+        const wcEl = document.getElementById(`track-wc-${idx}`);
+        if (wcEl) wcEl.textContent = wc ? `${wc} word${wc === 1 ? '' : 's'}` : '';
+      }
+      updateEditorStats();
+      schedulePreviewUpdate();
+    }
+
+    function toggleTrackLike(idx) {
+      if (!formSongs[idx]) return;
+      const next = formSongs[idx].liked === false;
+      formSongs[idx].liked = next;
+      const btn = document.getElementById(`track-like-${idx}`);
+      if (btn) {
+        btn.textContent = next ? '♥ Liked' : '♡ Like';
+        btn.className = next
+          ? 'px-2.5 py-1 rounded font-mono text-[10px] border transition border-rose-500/40 bg-rose-500/10 text-rose-300'
+          : 'px-2.5 py-1 rounded font-mono text-[10px] border transition border-border text-inkMuted hover:text-ink';
+      }
+      updateEditorStats();
+      schedulePreviewUpdate();
+    }
+
+    function setAllTracksLiked(liked) {
+      formSongs.forEach(s => { s.liked = liked; });
       renderFormSongs();
+      schedulePreviewUpdate();
     }
+
+    function moveTrack(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= formSongs.length) return;
+      const tmp = formSongs[idx];
+      formSongs[idx] = formSongs[target];
+      formSongs[target] = tmp;
+      renderFormSongs();
+      schedulePreviewUpdate();
+    }
+
+    function removeTrack(idx) {
+      formSongs.splice(idx, 1);
+      renderFormSongs();
+      schedulePreviewUpdate();
+    }
+
+    function addSongToForm(autoFocus = false) {
+      formSongs.push({ title: '', note: '', liked: true });
+      renderFormSongs();
+      schedulePreviewUpdate();
+      if (autoFocus) {
+        const inputs = document.querySelectorAll('#form-songs-list .track-heading-input');
+        const last = inputs[inputs.length - 1];
+        if (last) {
+          last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          last.focus();
+        }
+      }
+    }
+
     function openAddModal() {
+      editorReturnTab = currentTab !== 'album-editor' ? currentTab : 'albums';
       editingAlbumId = null;
-      document.getElementById('modal-album-title').textContent = 'Add Album';
+      document.getElementById('editor-heading-label').textContent = 'New Album Entry';
       document.getElementById('api-search-input').value = '';
       document.getElementById('api-search-results').innerHTML = '';
       document.getElementById('form-title').value = '';
@@ -1261,72 +1929,80 @@
       document.getElementById('form-date').value = '';
       document.getElementById('form-cover').value = '';
       document.getElementById('form-review').value = '';
-      formStatus = 'listened'; formTier = 'A'; formSongs = [];
-      setFormStatus(formStatus); renderFormTiers(); renderFormSongs();
-      document.getElementById('modal-album').classList.remove('hidden');
+      formStatus = 'listened';
+      formTier = 'A';
+      formFavorite = false;
+      formSongs = [];
+      setFormStatus(formStatus);
+      updateFormFavButton();
+      updateEditorCoverPreview();
+      renderFormTiers();
+      renderFormSongs();
+      setEditorMode('write');
+      switchTab('album-editor');
     }
-    function closeAlbumModal() { document.getElementById('modal-album').classList.add('hidden'); }
+
+    function closeAlbumEditor() {
+      closeImageInserter();
+      switchTab(editorReturnTab || 'albums');
+    }
+    function closeAlbumModal() { closeAlbumEditor(); }
+
     function saveAlbum() {
       const title = document.getElementById('form-title').value.trim();
       const artist = document.getElementById('form-artist').value.trim();
       if (!title || !artist) return showToast('Title and Artist are required');
       const d = document.getElementById('form-date').value;
+      const cleanTracks = formSongs
+        .map(s => ({
+          title: String(s.title || '').trim(),
+          note: String(s.note || '').trim(),
+          liked: s.liked !== false
+        }))
+        .filter(s => s.title.length > 0 || s.note.length > 0)
+        .map((s, idx) => ({ ...s, title: s.title || `Track ${idx + 1}` }));
+
       const payload = {
-        status: formStatus, title, artist,
+        status: formStatus,
+        favorite: formFavorite,
+        title,
+        artist,
         year: parseInt(document.getElementById('form-year').value, 10) || '',
-        trackCount: parseInt(document.getElementById('form-tracks').value, 10) || 10,
+        trackCount: parseInt(document.getElementById('form-tracks').value, 10) || Math.max(10, cleanTracks.length),
         country: document.getElementById('form-country').value.trim() || 'International',
         cover: document.getElementById('form-cover').value.trim(),
         tier: formTier,
         review: document.getElementById('form-review').value.trim(),
-        likedSongs: formSongs.slice(),
+        tracks: cleanTracks,
+        likedSongs: cleanTracks.filter(s => s.liked !== false),
         listens: d ? [d] : []
       };
+
+      let savedId = editingAlbumId;
       if (editingAlbumId) {
         const idx = albums.findIndex(x => x.id === editingAlbumId);
         if (idx >= 0) albums[idx] = { ...albums[idx], ...payload };
       } else {
-        albums.unshift({ id: 'alb-' + Date.now(), favorite: false, ...payload });
+        savedId = 'alb-' + Date.now();
+        albums.unshift({ id: savedId, ...payload });
       }
-      closeAlbumModal(); saveLocal(); pushToSupabase(); renderAll();
+      saveLocal();
+      pushToSupabase();
+      renderAll();
       showToast('Album saved');
+      openDetail(savedId);
     }
+
     function openDetail(id) {
       const a = albums.find(x => x.id === id);
       if (!a) return;
       currentDetailId = id;
-      const t = TIER_MAP[a.tier] || TIER_MAP.NR;
-      document.getElementById('adetail-cover').src = a.cover || 'https://placehold.co/300x300/141418/52525b?text=NO+COVER';
-      document.getElementById('adetail-title').textContent = a.title;
-      document.getElementById('adetail-meta').textContent = `${a.artist}${a.year ? ' · ' + a.year : ''}${a.country ? ' · ' + a.country : ''}`;
-      const tierEl = document.getElementById('adetail-tier');
-      tierEl.textContent = t.id;
-      tierEl.style.background = t.bg; tierEl.style.color = t.color; tierEl.style.border = `1px solid ${t.border}`;
-      const d = getAlbumListens(a)[0];
-      document.getElementById('adetail-date').textContent = d ? `Listened ${d}` : '';
-      const liked = (a.likedSongs || []).length;
-      const total = parseInt(a.trackCount, 10) || 10;
-      document.getElementById('adetail-ratio').textContent = `${liked}/${total} tracks liked (${((liked / total) * 100).toFixed(1)}%)`;
-
-      const revWrap = document.getElementById('adetail-review-wrap');
-      if (a.review && a.review.trim()) {
-        document.getElementById('adetail-review').innerHTML = formatJournalBody(a.review);
-        revWrap.classList.remove('hidden');
-      } else {
-        revWrap.classList.add('hidden');
-      }
-
-      const songs = a.likedSongs || [];
-      document.getElementById('adetail-songs-wrap').classList.toggle('hidden', !songs.length);
-      document.getElementById('adetail-songs').innerHTML = songs.map((s, idx) => `
-        <div class="border-l-2 border-border pl-4 py-1 space-y-1">
-          <h3 class="text-sm font-bold text-ink">${idx + 1}. ${escapeHTML(s.title)}</h3>
-          ${s.note ? `<p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${escapeHTML(s.note)}</p>` : ''}
-        </div>`).join('');
-
-      document.getElementById('adetail-fav-btn').textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
+      document.getElementById('adetail-article-content').innerHTML = buildAlbumArticleHTML(a, 'detail');
+      const favBtn = document.getElementById('adetail-fav-btn');
+      if (favBtn) favBtn.textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
       switchTab('album-detail');
     }
+
     function toggleFavorite(id) {
       const a = albums.find(x => x.id === id);
       if (!a) return;
@@ -1334,13 +2010,22 @@
       a.favorite = !a.favorite;
       const favBtn = document.getElementById('adetail-fav-btn');
       if (favBtn) favBtn.textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
-      saveLocal(); pushToSupabase(); renderAll();
+      if (currentTab === 'album-detail' && currentDetailId === id) {
+        document.getElementById('adetail-article-content').innerHTML = buildAlbumArticleHTML(a, 'detail');
+      }
+      saveLocal();
+      pushToSupabase();
+      renderAll();
     }
+
     function editAlbum(id) {
       const a = albums.find(x => x.id === id);
       if (!a) return;
+      editorReturnTab = currentTab !== 'album-editor' ? currentTab : 'album-detail';
       editingAlbumId = id;
-      document.getElementById('modal-album-title').textContent = 'Edit Album';
+      document.getElementById('editor-heading-label').textContent = `Editing: ${a.title}`;
+      document.getElementById('api-search-input').value = '';
+      document.getElementById('api-search-results').innerHTML = '';
       document.getElementById('form-title').value = a.title;
       document.getElementById('form-artist').value = a.artist;
       document.getElementById('form-year').value = a.year || '';
@@ -1351,23 +2036,40 @@
       document.getElementById('form-review').value = a.review || '';
       formStatus = a.status || 'listened';
       formTier = a.tier || 'NR';
-      formSongs = (a.likedSongs || []).map(s => ({ ...s }));
-      setFormStatus(formStatus); renderFormTiers(); renderFormSongs();
-      document.getElementById('modal-album').classList.remove('hidden');
+      formFavorite = !!a.favorite;
+      formSongs = getNormalizedTracks(a);
+      setFormStatus(formStatus);
+      updateFormFavButton();
+      updateEditorCoverPreview();
+      renderFormTiers();
+      renderFormSongs();
+      setEditorMode('write');
+      switchTab('album-editor');
     }
+
     function deleteAlbum(id) {
       albums = albums.filter(x => x.id !== id);
-      saveLocal(); pushToSupabase(); renderAll();
+      saveLocal();
+      pushToSupabase();
+      renderAll();
       goBackFromAlbum();
       showToast('Album deleted');
     }
 
+    // --- INIT ---
+    function checkAdminTrigger() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1' || window.location.hash === '#admin') {
+        openAuthModal();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', checkAdminTrigger);
+
     window.onload = async function () {
       loadLocal();
       renderAll();
-      if (new URLSearchParams(window.location.search).get('admin') === '1') {
-        openAuthModal();
-      }
+      checkAdminTrigger();
       if (supabaseClient) {
         try {
           const { data } = await supabaseClient.auth.getSession();
