@@ -1420,16 +1420,22 @@
     window.onload = async function () {
       loadLocal();
       renderAll();
+      if (new URLSearchParams(window.location.search).get('admin') === '1') {
+        openAuthModal();
+      }
       if (supabaseClient) {
-        const { data } = await supabaseClient.auth.getSession();
-        if (data?.session) { isAdmin = true; loadSubmissions(); }
-        await loadFromSupabase();
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          if (data?.session) {
+            isAdmin = true;
+            document.getElementById('modal-auth').classList.add('hidden');
+            loadSubmissions();
+          }
+          await loadFromSupabase();
+        } catch (e) {}
       }
       applyAdminUI();
       refreshMissingCovers();
-      if (new URLSearchParams(window.location.search).get('admin') === '1' && !isAdmin) {
-        openAuthModal();
-      }
     };
   </script>
 </body>
