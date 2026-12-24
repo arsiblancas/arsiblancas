@@ -1,337 +1,250 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>arsiblancas</title>
-
-  <!-- Fonts -->
+  <title>arsiblancas — Personal Music Log & Archive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS Client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
+          colors: {
+            bg: '#0c0c0e',
+            surface: '#141418',
+            surfaceHover: '#1c1c22',
+            border: '#27272e',
+            ink: '#f4f4f5',
+            inkMuted: '#9ca3af',
+          },
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
-          colors: {
-            bg: '#121215',
-            surface: '#16161a',
-            surfaceHover: '#1f1f24',
-            borderSubtle: '#2a2a30',
-            ink: '#f2efe9',
-            inkMuted: '#9898a0',
-            accent: '#f2efe9',
-          }
-        }
-      }
+        },
+      },
     };
   </script>
-
   <style>
+    * { box-sizing: border-box; }
     body {
-      background-color: #121215;
-      color: #f2efe9;
-      font-family: 'Inter', system-ui, sans-serif;
-    }
-
-    /* Subtle CRT / analog scanline texture */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 40;
-      opacity: 0.03;
-      background: repeating-linear-gradient(
-        0deg,
-        #fff,
-        #fff 1px,
+      background-color: #0c0c0e;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
         transparent 1px,
         transparent 3px
       );
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
     }
-
-    /* Review & journal reading/writing font */
-    .font-review {
-      font-family: 'Athelas', Georgia, 'Times New Roman', serif;
-    }
-
-    .brand-wordmark {
-      font-family: 'JetBrains Mono', monospace;
-      letter-spacing: 0.14em;
-    }
-
-    .album-card:hover .cover-wrap {
-      border-color: #f2efe9;
-      filter: contrast(1.06);
-    }
-
-    .modal-backdrop {
-      background-color: rgba(10, 10, 12, 0.82);
-      backdrop-filter: blur(4px);
-    }
-
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* Subtle vertical margin signature on large screens */
-    .vertical-signature {
+    .side-watermark {
+      position: fixed;
+      left: 10px;
+      bottom: 20px;
       writing-mode: vertical-rl;
       transform: rotate(180deg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.35em;
+      color: rgba(156, 163, 175, 0.28);
+      text-transform: uppercase;
+      pointer-events: none;
+      user-select: none;
+      z-index: 30;
+    }
+    .admin-only.hidden { display: none !important; }
+    .nav-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      color: #9ca3af;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { color: #f4f4f5; background: rgba(255,255,255,0.04); }
+    .nav-btn.active { color: #f4f4f5; background: #1c1c22; }
+    .input-field {
+      width: 100%;
+      background: #0c0c0e;
+      border: 1px solid #27272e;
+      color: #f4f4f5;
+      padding: 8px 10px;
+      font-size: 13px;
+      border-radius: 4px;
+      outline: none;
+    }
+    .input-field:focus { border-color: #52525b; }
+    .section-rule {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed #27272e;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-white/20 selection:text-ink">
+<body class="min-h-screen flex flex-col bg-bg text-ink">
+  <div class="side-watermark hidden sm:block">ARSIBLANCAS</div>
 
-  <!-- Vertical margin watermark -->
-  <div class="hidden xl:flex fixed left-3 bottom-8 z-30 pointer-events-none select-none">
-    <span class="vertical-signature font-mono text-[10px] tracking-[0.35em] text-inkMuted/35 uppercase">arsiblancas</span>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden px-4 py-2.5 bg-surface border border-border rounded text-xs font-mono text-ink shadow-xl"></div>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-bg/95 border-b border-borderSubtle backdrop-blur-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <button onclick="switchTab('home')" class="text-left focus:outline-none">
-        <span class="brand-wordmark text-base sm:text-lg font-semibold text-ink lowercase">arsiblancas</span>
-      </button>
-
-      <!-- Desktop Navigation Tabs -->
-      <nav class="hidden md:flex items-center gap-1 font-mono">
-        <button data-tab="home" onclick="switchTab('home')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
-          Home
-        </button>
-        <button data-tab="library" onclick="switchTab('library')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
-          Albums <span id="count-library" class="ml-1 text-[11px] opacity-60">0</span>
-        </button>
-        <button data-tab="watchlist" onclick="switchTab('watchlist')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
-          Watchlist <span id="count-watchlist" class="ml-1 text-[11px] opacity-60">0</span>
-        </button>
-        <button data-tab="tierlist" onclick="switchTab('tierlist')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
-          Tier List
-        </button>
-        <button data-tab="artists" onclick="switchTab('artists')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
-          Top 100 Artists
-        </button>
-        <button data-tab="countries" onclick="switchTab('countries')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
-          Top Countries
-        </button>
-        <button data-tab="journal" onclick="switchTab('journal')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
-          Journal
-        </button>
-        <button data-tab="contact" onclick="switchTab('contact')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
-          Contact
-        </button>
-      </nav>
-
-      <!-- Actions -->
-      <div class="flex items-center gap-2">
-        <button onclick="openAuthModal()" id="auth-btn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 bg-surface hover:bg-surfaceHover border border-borderSubtle text-inkMuted hover:text-ink font-mono text-xs transition-all">
-          Admin Login
-        </button>
-        <button onclick="refreshMissingCovers()" id="refresh-covers-btn" title="Refresh missing album covers" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-surface hover:bg-surfaceHover border border-borderSubtle text-inkMuted hover:text-ink font-medium text-xs transition-all">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-          <span>Refresh Covers</span>
-        </button>
-        <button onclick="openAddModal()" id="add-album-btn" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink text-[#0c0c0e] hover:bg-white font-semibold text-sm transition-all active:scale-95">
-          <span class="hidden sm:inline">Add Album</span>
-          <span class="sm:hidden">Add</span>
-        </button>
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-bg/90 backdrop-blur border-b border-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 overflow-x-auto">
+        <button onclick="switchTab('home')" class="font-mono font-bold text-sm tracking-[0.22em] text-ink shrink-0">arsiblancas</button>
+        <nav class="flex items-center gap-1 shrink-0">
+          <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Home</button>
+          <button class="nav-btn" data-tab="albums" onclick="switchTab('albums')">Albums <span id="nav-count-albums" class="text-[10px] text-inkMuted ml-0.5">0</span></button>
+          <button class="nav-btn" data-tab="watchlist" onclick="switchTab('watchlist')">Watchlist <span id="nav-count-watchlist" class="text-[10px] text-inkMuted ml-0.5">0</span></button>
+          <button class="nav-btn" data-tab="tiers" onclick="switchTab('tiers')">Tier List</button>
+          <button class="nav-btn" data-tab="artists" onclick="switchTab('artists')">Top 100 Artists</button>
+          <button class="nav-btn" data-tab="countries" onclick="switchTab('countries')">Top Countries</button>
+          <button class="nav-btn" data-tab="journal" onclick="switchTab('journal')">Journal</button>
+          <button class="nav-btn" data-tab="contact" onclick="switchTab('contact')">Contact</button>
+        </nav>
       </div>
-    </div>
-
-    <!-- Mobile Navigation Tabs -->
-    <div class="md:hidden border-t border-borderSubtle/60 px-3 py-2 flex items-center gap-1 overflow-x-auto bg-bg font-mono">
-      <button data-tab="home" onclick="switchTab('home')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Home</button>
-      <button data-tab="library" onclick="switchTab('library')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Albums</button>
-      <button data-tab="watchlist" onclick="switchTab('watchlist')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Watchlist</button>
-      <button data-tab="tierlist" onclick="switchTab('tierlist')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Tier List</button>
-      <button data-tab="artists" onclick="switchTab('artists')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Top 100</button>
-      <button data-tab="countries" onclick="switchTab('countries')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Countries</button>
-      <button data-tab="journal" onclick="switchTab('journal')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Journal</button>
-      <button data-tab="contact" onclick="switchTab('contact')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Contact</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="refreshMissingCovers()" class="admin-only hidden px-2.5 py-1.5 border border-border rounded text-[11px] font-mono text-inkMuted hover:text-ink hover:bg-surfaceHover transition">Refresh Covers</button>
+        <button onclick="openAddModal()" class="admin-only hidden px-3 py-1.5 bg-ink text-bg rounded text-[11px] font-mono font-bold hover:bg-zinc-200 transition">+ Add Album</button>
+        <button onclick="adminSignOut()" class="admin-only hidden px-2.5 py-1.5 border border-border rounded text-[11px] font-mono text-inkMuted hover:text-red-400 transition">Sign Out</button>
+      </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
 
-    <!-- VIEW 0: Home -->
-    <section id="view-home" class="space-y-12">
-      <!-- Stats Strip -->
-      <div class="flex flex-wrap items-end justify-between gap-6 border-b border-dashed border-borderSubtle pb-6">
-        <div class="flex items-end gap-10">
+    <!-- HOME -->
+    <section id="view-home" class="space-y-10">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+        <div class="flex items-center gap-8">
           <div>
-            <p class="font-mono text-[10px] uppercase tracking-widest text-inkMuted mb-1">Listened in <span id="home-year">2026</span></p>
-            <p id="home-year-count" class="text-3xl sm:text-4xl font-bold font-mono text-ink">0</p>
+            <div class="font-mono text-[10px] tracking-widest text-inkMuted uppercase">Listened in 2026</div>
+            <div id="stat-year-count" class="font-mono text-3xl font-bold mt-1">0</div>
           </div>
           <div>
-            <p class="font-mono text-[10px] uppercase tracking-widest text-inkMuted mb-1">Total Albums</p>
-            <p id="home-total-count" class="text-3xl sm:text-4xl font-bold font-mono text-ink">0</p>
+            <div class="font-mono text-[10px] tracking-widest text-inkMuted uppercase">Total Albums</div>
+            <div id="stat-total-count" class="font-mono text-3xl font-bold mt-1">0</div>
           </div>
         </div>
-        <div class="text-xs font-mono text-inkMuted uppercase tracking-wider">
-          Personal music log &amp; archive
-        </div>
+        <div class="font-mono text-[10px] tracking-[0.2em] text-inkMuted uppercase">Personal Music Log &amp; Archive</div>
       </div>
 
-      <!-- Favorite 4 Albums -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
-          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">01 / Favorite Albums (Top 4)</h3>
+      <!-- 01 Favorites -->
+      <div>
+        <div class="section-rule">
+          <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">01 / Favorite Albums (Top 4)</span>
         </div>
-        <div id="home-favorites-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5"></div>
-        <p id="home-favorites-empty" class="hidden text-xs text-inkMuted italic py-6 border border-dashed border-borderSubtle text-center">
-          No favorites selected yet. Open any album and click <span class="text-ink">☆ Favorite</span> to pin it here (max 4).
+        <div id="home-favorites-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+        <p id="home-favorites-empty" class="admin-only hidden text-xs italic text-inkMuted text-center py-6 border border-dashed border-border rounded">
+          No favorites selected yet. Open any album and click ☆ Favorite to pin it here (max 4).
         </p>
       </div>
 
-      <!-- Recent Listens -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
-          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">02 / Recent Listens</h3>
-          <span class="font-mono text-[10px] text-inkMuted uppercase tracking-wider">Only dated logs appear here</span>
+      <!-- 02 Recent Listens -->
+      <div>
+        <div class="section-rule">
+          <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">02 / Recent Listens</span>
+          <span class="font-mono text-[10px] text-inkMuted uppercase">Only dated logs appear here</span>
         </div>
-        <div id="home-recents-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5"></div>
-        <p id="home-recents-empty" class="hidden text-xs text-inkMuted italic py-4">
+        <div id="home-recents-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+        <p id="home-recents-empty" class="admin-only hidden text-xs italic text-inkMuted py-4">
           No dated listens yet. Add a listen date when logging or relistening an album.
         </p>
       </div>
 
-      <!-- Recent Reviews -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
-          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">03 / Recent Reviews</h3>
+      <!-- 03 Recent Reviews -->
+      <div>
+        <div class="section-rule">
+          <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">03 / Recent Reviews</span>
         </div>
-        <div id="home-reviews-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        <p id="home-reviews-empty" class="hidden text-xs text-inkMuted italic py-4">No written reviews yet.</p>
+        <div id="home-reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- Mini Stats Charts (Letterboxd style) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-1.5 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
-            <span>Ratings</span>
-            <span class="flex items-center gap-2">
-              <span id="chart-tier-hover" class="text-ink normal-case tracking-normal"></span>
-              <span id="chart-tier-total">0</span>
-            </span>
+      <!-- Mini Charts: Ratings & Decades -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-surface border border-border rounded p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10px] tracking-widest uppercase text-inkMuted">Ratings</span>
+            <span id="chart-rating-info" class="font-mono text-[11px] text-ink">—</span>
           </div>
-          <div class="flex items-end gap-1.5 h-20 pt-2" id="chart-tiers"></div>
-          <div class="flex items-center justify-between font-mono text-[10px] text-inkMuted">
-            <span>F</span>
-            <span>S</span>
+          <div id="chart-ratings" class="h-24 flex items-end gap-1.5"></div>
+          <div class="flex justify-between font-mono text-[10px] text-inkMuted mt-2">
+            <span>F</span><span>S</span>
           </div>
         </div>
-
-        <div class="space-y-3">
-          <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-1.5 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
-            <span>Decades</span>
-            <span class="flex items-center gap-2">
-              <span id="chart-decade-hover" class="text-ink normal-case tracking-normal"></span>
-              <span id="chart-decade-total">0</span>
-            </span>
+        <div class="bg-surface border border-border rounded p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10px] tracking-widest uppercase text-inkMuted">Decades</span>
+            <span id="chart-decade-info" class="font-mono text-[11px] text-ink">—</span>
           </div>
-          <div class="flex items-end gap-1.5 h-20 pt-2" id="chart-decades"></div>
-          <div id="chart-decade-labels" class="flex items-center justify-between font-mono text-[10px] text-inkMuted"></div>
+          <div id="chart-decades" class="h-24 flex items-end gap-1.5"></div>
+          <div id="chart-decades-labels" class="flex justify-between font-mono text-[10px] text-inkMuted mt-2"></div>
         </div>
       </div>
 
-      <!-- Latest Journal / Blog Posts -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
-          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">04 / Latest Journal</h3>
-          <button onclick="switchTab('journal')" class="font-mono text-[10px] uppercase tracking-wider text-inkMuted hover:text-ink transition-colors">
-            View all →
-          </button>
+      <!-- 04 Latest Journal -->
+      <div>
+        <div class="section-rule">
+          <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">04 / Latest Journal</span>
+          <button onclick="switchTab('journal')" class="font-mono text-[10px] text-inkMuted hover:text-ink uppercase">View All →</button>
         </div>
-        <div id="home-journal-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        <p id="home-journal-empty" class="hidden text-xs text-inkMuted italic py-4">No journal posts yet. Write about band news, the music industry, or anything on your mind.</p>
+        <div id="home-journal-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <p id="home-journal-empty" class="admin-only hidden text-xs italic text-inkMuted py-4">
+          No journal posts yet. Write about band news, the music industry, or anything on your mind.
+        </p>
       </div>
     </section>
 
-    <!-- VIEW 1: Albums (Listened Grid) -->
-    <section id="view-library" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
-        <div class="relative flex-1 max-w-sm">
-          <svg class="w-4 h-4 text-inkMuted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
-          </svg>
-          <input id="search-library" oninput="renderLibrary()" type="text" placeholder="Search album or artist..." class="w-full pl-9 pr-3 py-2 bg-surface border border-borderSubtle text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-zinc-400" />
-        </div>
-        <div id="tier-filters" class="flex items-center gap-1 flex-wrap font-mono"></div>
+    <!-- ALBUMS -->
+    <section id="view-albums" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-xl font-bold tracking-tight">Albums</h1>
+        <input id="search-albums" oninput="renderAlbums()" type="text" placeholder="Search title, artist, country..." class="input-field max-w-xs" />
       </div>
-
-      <div id="library-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
-      <div id="library-empty" class="hidden text-center py-20 border border-dashed border-borderSubtle bg-surface/40">
-        <p class="text-ink font-medium">No albums match this filter.</p>
-        <p class="text-inkMuted text-sm mt-1">Add a new album to start growing your archive.</p>
-      </div>
+      <div id="albums-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
     </section>
 
-    <!-- VIEW 2: Watchlist -->
+    <!-- WATCHLIST -->
     <section id="view-watchlist" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Watchlist</h2>
-          <p class="text-sm text-inkMuted mt-1">Albums in your queue. Rate and move them to your library in one click.</p>
-        </div>
-        <button onclick="openAddModal('watchlist')" class="self-start sm:self-auto px-4 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs sm:text-sm font-semibold transition-colors">
-          + Add to List
-        </button>
-      </div>
-
-      <div id="watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
-      <div id="watchlist-empty" class="hidden text-center py-20 border border-dashed border-borderSubtle bg-surface/40">
-        <p class="text-ink font-medium">Your watchlist is currently empty.</p>
-        <p class="text-inkMuted text-sm mt-1">Save albums you want to listen to next.</p>
-      </div>
+      <h1 class="text-xl font-bold tracking-tight">Watchlist</h1>
+      <div id="watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
     </section>
 
-    <!-- VIEW 3: Tier List -->
-    <section id="view-tierlist" class="hidden space-y-6">
-      <div class="border-b border-dashed border-borderSubtle pb-4">
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Tier List</h2>
-        <p class="text-sm text-inkMuted mt-1">All your logged albums grouped by tier. Click any cover to open its full review.</p>
-      </div>
-      <div id="tierlist-container" class="space-y-3"></div>
-      <div id="tierlist-empty" class="hidden text-center py-20 border border-dashed border-borderSubtle bg-surface/40">
-        <p class="text-ink font-medium">No rated albums yet to build a tier list.</p>
-      </div>
+    <!-- TIER LIST -->
+    <section id="view-tiers" class="hidden space-y-6">
+      <h1 class="text-xl font-bold tracking-tight">Tier List</h1>
+      <div id="tiers-container" class="space-y-3"></div>
+      <p class="font-mono text-[11px] text-inkMuted pt-2">* NR = Not Rated</p>
     </section>
 
-    <!-- VIEW 4: Top 100 Artists -->
+    <!-- TOP 100 ARTISTS -->
     <section id="view-artists" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Top 100 Artists</h2>
-        </div>
-        <div class="flex items-center gap-1 font-mono text-xs">
-          <button id="sort-ratio" onclick="setArtistSort('ratio')" class="px-3 py-1.5 border border-borderSubtle transition-colors">Like Ratio (%)</button>
-          <button id="sort-avg" onclick="setArtistSort('avg')" class="px-3 py-1.5 border border-borderSubtle transition-colors">Tier Average</button>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-xl font-bold tracking-tight">Top 100 Artists</h1>
+        <div class="flex items-center border border-border rounded overflow-hidden">
+          <button id="sort-artist-ratio" onclick="setArtistSort('ratio')" class="px-3 py-1.5 font-mono text-[11px] bg-ink text-bg font-bold">Like Ratio (%)</button>
+          <button id="sort-artist-tier" onclick="setArtistSort('tier')" class="px-3 py-1.5 font-mono text-[11px] text-inkMuted hover:text-ink">Tier Average</button>
         </div>
       </div>
-
-      <div class="overflow-x-auto border border-borderSubtle bg-surface">
+      <div class="bg-surface border border-border rounded overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="border-b border-borderSubtle font-mono text-[10px] uppercase tracking-widest text-inkMuted">
-              <th class="py-3 px-4 w-16">#</th>
+            <tr class="border-b border-border font-mono text-[10px] tracking-widest uppercase text-inkMuted">
+              <th class="py-3 px-4">#</th>
               <th class="py-3 px-4">Artist</th>
               <th class="py-3 px-4 text-center">Albums</th>
               <th class="py-3 px-4 text-center">Liked / Total</th>
@@ -339,1684 +252,1135 @@
               <th class="py-3 px-4 text-right">Tier Avg</th>
             </tr>
           </thead>
-          <tbody id="artists-tbody" class="divide-y divide-borderSubtle"></tbody>
+          <tbody id="artists-tbody" class="divide-y divide-border text-sm"></tbody>
         </table>
-        <div id="artists-empty" class="hidden text-center py-16 px-4">
-          <p class="text-ink font-medium">No artists logged yet.</p>
-        </div>
       </div>
-
-      <!-- Selected Artist Albums -->
-      <div id="artist-albums-section" class="hidden space-y-4 pt-2">
-        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
-          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">
-            Albums by <span id="artist-albums-title" class="text-ink"></span>
-          </h3>
-          <button onclick="clearSelectedArtist()" class="font-mono text-[11px] text-inkMuted hover:text-ink transition-colors">
-            Close ✕
-          </button>
+      <div id="artist-drawer" class="hidden bg-surface border border-border rounded p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="artist-drawer-title" class="font-mono text-xs uppercase tracking-widest text-inkMuted"></span>
+          <button onclick="document.getElementById('artist-drawer').classList.add('hidden')" class="font-mono text-xs text-inkMuted hover:text-ink">Close ×</button>
         </div>
-        <div id="artist-albums-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+        <div id="artist-drawer-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
       </div>
     </section>
 
-    <!-- VIEW 5: Top Countries -->
+    <!-- TOP COUNTRIES -->
     <section id="view-countries" class="hidden space-y-6">
-      <div class="border-b border-dashed border-borderSubtle pb-4">
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Top Countries</h2>
-      </div>
-
-      <div class="overflow-x-auto border border-borderSubtle bg-surface">
+      <h1 class="text-xl font-bold tracking-tight">Top Countries</h1>
+      <div class="bg-surface border border-border rounded overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="border-b border-borderSubtle font-mono text-[10px] uppercase tracking-widest text-inkMuted">
-              <th class="py-3 px-4 w-16">#</th>
-              <th class="py-3 px-4">Country / Category</th>
+            <tr class="border-b border-border font-mono text-[10px] tracking-widest uppercase text-inkMuted">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">Country</th>
               <th class="py-3 px-4 text-center">Albums</th>
               <th class="py-3 px-4 text-center">Liked / Total</th>
               <th class="py-3 px-4">Like Ratio</th>
               <th class="py-3 px-4 text-right">Tier Avg</th>
             </tr>
           </thead>
-          <tbody id="countries-tbody" class="divide-y divide-borderSubtle"></tbody>
+          <tbody id="countries-tbody" class="divide-y divide-border text-sm"></tbody>
         </table>
-        <div id="countries-empty" class="hidden text-center py-16 px-4">
-          <p class="text-ink font-medium">No country data available yet.</p>
-          <p class="text-inkMuted text-sm mt-1">Countries are fetched automatically via MusicBrainz or can be set manually.</p>
-        </div>
-      </div>
-
-      <!-- Selected Country Albums -->
-      <div id="country-albums-section" class="hidden space-y-4 pt-2">
-        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
-          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">
-            Albums from <span id="country-albums-title" class="text-ink"></span>
-          </h3>
-          <button onclick="clearSelectedCountry()" class="font-mono text-[11px] text-inkMuted hover:text-ink transition-colors">
-            Close ✕
-          </button>
-        </div>
-        <div id="country-albums-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
       </div>
     </section>
 
-    <!-- VIEW 5B: Journal / Freeform Blog -->
-    <section id="view-journal" class="hidden space-y-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Journal</h2>
-          <p class="text-sm text-inkMuted mt-1">Essays, band news, industry thoughts, or loose notes.</p>
-        </div>
-        <button onclick="openJournalModal()" class="self-start sm:self-auto px-4 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs sm:text-sm font-semibold transition-colors">
-          + New Post
-        </button>
+    <!-- JOURNAL LIST -->
+    <section id="view-journal" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <h1 class="text-xl font-bold tracking-tight">Journal</h1>
+        <button onclick="openJournalModal()" class="admin-only hidden px-3 py-1.5 bg-ink text-bg rounded text-[11px] font-mono font-bold hover:bg-zinc-200 transition">+ New Post</button>
       </div>
-
-      <div id="journal-list" class="space-y-4"></div>
-      <div id="journal-empty" class="hidden text-center py-20 px-4 border border-dashed border-borderSubtle bg-surface/40">
-        <p class="text-ink font-medium text-base">No journal posts yet.</p>
-        <p class="text-inkMuted text-sm mt-1">Click "+ New Post" to write your first entry.</p>
-      </div>
+      <div id="journal-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
-    <!-- VIEW 5B-DETAIL: Full-Page Journal Post View -->
-    <section id="view-journal-detail" class="hidden space-y-8">
-      <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-4">
-        <button onclick="switchTab('journal')" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-inkMuted hover:text-ink transition-colors">
-          ← Back to Journal
-        </button>
+    <!-- JOURNAL DETAIL -->
+    <section id="view-journal-detail" class="hidden max-w-3xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="switchTab('journal')" class="font-mono text-xs text-inkMuted hover:text-ink">← Back to Journal</button>
         <div class="flex items-center gap-2">
-          <button id="jdetail-edit-btn" onclick="editCurrentJournal()" class="admin-only px-3 py-1.5 text-xs font-semibold bg-ink text-[#0c0c0e] hover:bg-white transition-colors">Edit Post</button>
-          <button id="jdetail-delete-btn" onclick="deleteCurrentJournal()" class="admin-only px-3 py-1.5 text-xs font-mono border border-borderSubtle text-inkMuted hover:text-red-400 transition-colors">Delete</button>
+          <button id="detail-edit-post-btn" onclick="editCurrentJournal()" class="admin-only hidden px-2.5 py-1 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink">Edit</button>
+          <button id="detail-del-post-btn" onclick="deleteCurrentJournal()" class="admin-only hidden px-2.5 py-1 border border-border rounded font-mono text-[11px] text-red-400 hover:bg-red-500/10">Delete</button>
         </div>
       </div>
-
-      <article class="max-w-3xl space-y-6">
-        <div class="space-y-3">
-          <div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-inkMuted">
-            <span id="jdetail-tag" class="hidden px-2 py-0.5 border border-borderSubtle"></span>
+      <article class="bg-surface border border-border rounded overflow-hidden">
+        <img id="jdetail-cover" src="" alt="" class="hidden w-full max-h-96 object-cover border-b border-border" />
+        <div class="p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+            <span id="jdetail-tag" class="px-2 py-0.5 border border-border rounded"></span>
             <span id="jdetail-date"></span>
+            <span id="jdetail-views" class="admin-only hidden ml-auto">0 views</span>
           </div>
-          <h1 id="jdetail-title" class="text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-tight"></h1>
+          <h1 id="jdetail-title" class="text-2xl sm:text-3xl font-bold leading-tight"></h1>
+          <div id="jdetail-body" class="text-sm sm:text-[15px] leading-relaxed text-zinc-300 space-y-4"></div>
+          <div class="pt-4 border-t border-border flex items-center gap-3">
+            <button onclick="toggleJournalLike(currentJournalId)" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded font-mono text-xs hover:bg-surfaceHover transition">
+              <span id="jdetail-like-icon">♡</span>
+              <span id="jdetail-like-count"></span>
+            </button>
+          </div>
         </div>
-
-        <img id="jdetail-cover" src="" alt="" class="hidden w-full max-h-[480px] object-cover border border-borderSubtle bg-surface" />
-
-        <div id="jdetail-body" class="font-review text-lg sm:text-xl text-ink/90 leading-8 space-y-5"></div>
       </article>
     </section>
 
-    <!-- VIEW 5C: Contact & Visitor Submissions -->
-    <section id="view-contact" class="hidden space-y-10">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Contact &amp; Submissions</h2>
-          <p class="text-sm text-inkMuted mt-1">Recommend an album or leave a note — anonymously or with your name.</p>
+    <!-- CONTACT -->
+    <section id="view-contact" class="hidden max-w-2xl mx-auto space-y-8">
+      <div class="bg-surface border border-border rounded p-6 space-y-4">
+        <h1 class="text-xl font-bold tracking-tight">Submit / Contact</h1>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="sub-type-rec" onclick="setSubmissionType('rec')" class="py-2 font-mono text-xs rounded bg-ink text-bg font-bold">Album Rec</button>
+          <button id="sub-type-msg" onclick="setSubmissionType('msg')" class="py-2 font-mono text-xs rounded border border-border text-inkMuted">Message</button>
         </div>
-        <a href="https://instagram.com/arsiblancas" target="_blank" rel="noopener noreferrer" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs sm:text-sm font-semibold font-mono transition-colors">
-          Instagram @arsiblancas ↗
-        </a>
+        <label class="flex items-center justify-between text-xs font-mono text-inkMuted cursor-pointer">
+          <span>SEND ANONYMOUSLY</span>
+          <input id="sub-anon" type="checkbox" onchange="toggleSubAnon()" class="accent-white" />
+        </label>
+        <div id="sub-identity-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="sub-name" type="text" placeholder="Your name (optional)" class="input-field" />
+          <input id="sub-contact" type="text" placeholder="@handle or email (optional)" class="input-field" />
+        </div>
+        <input id="sub-album" type="text" placeholder="e.g. Loveless — My Bloody Valentine" class="input-field" />
+        <textarea id="sub-message" rows="4" placeholder="Write anything in any language..." class="input-field"></textarea>
+        <button onclick="submitContact()" class="w-full py-2.5 bg-ink text-bg font-mono text-xs font-bold uppercase tracking-widest rounded hover:bg-zinc-200 transition">Send Submission</button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-        <!-- Submission Form -->
-        <form onsubmit="handleSubmissionSubmit(event)" class="lg:col-span-2 bg-surface border border-borderSubtle p-6 space-y-4">
-          <div class="flex gap-2 font-mono text-xs">
-            <button type="button" id="sub-type-rec" onclick="setSubmissionType('rec')" class="flex-1 py-2 border border-borderSubtle bg-ink text-[#0c0c0e] font-semibold transition-colors">Album Rec</button>
-            <button type="button" id="sub-type-msg" onclick="setSubmissionType('msg')" class="flex-1 py-2 border border-borderSubtle bg-bg text-inkMuted transition-colors">Message</button>
-          </div>
-
-          <div class="flex items-center justify-between pt-1">
-            <label for="sub-anon" class="font-mono text-[11px] uppercase tracking-wider text-inkMuted cursor-pointer">Send anonymously</label>
-            <input id="sub-anon" type="checkbox" onchange="toggleAnonFields()" class="w-4 h-4 accent-white cursor-pointer" />
-          </div>
-
-          <div id="sub-identity-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Name (optional)</label>
-              <input id="sub-name" type="text" placeholder="Your name" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Contact / IG (optional)</label>
-              <input id="sub-contact" type="text" placeholder="@handle or email" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-            </div>
-          </div>
-
-          <div id="sub-album-field">
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Album &amp; Artist</label>
-            <input id="sub-album" type="text" placeholder="e.g. Loveless — My Bloody Valentine" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-          </div>
-
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Message / Note *</label>
-            <textarea id="sub-message" rows="5" required placeholder="Write anything in any language..." class="font-review w-full px-3 py-2 bg-bg border border-borderSubtle text-base text-ink leading-relaxed focus:outline-none focus:border-zinc-400 resize-y"></textarea>
-          </div>
-
-          <button type="submit" class="w-full py-2.5 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-mono uppercase tracking-wider font-semibold transition-colors">
-            Send Submission
-          </button>
-        </form>
-
-        <!-- Inbox List (Admin Only) -->
-        <div id="inbox-panel" class="admin-only hidden lg:col-span-3 space-y-4">
-          <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
-            <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">Inbox</h3>
-            <span id="inbox-count" class="font-mono text-[11px] text-inkMuted">0 items</span>
-          </div>
-          <div id="inbox-list" class="space-y-3"></div>
-          <p id="inbox-empty" class="hidden text-xs text-inkMuted italic py-8 text-center border border-dashed border-borderSubtle">
-            No submissions yet.
-          </p>
+      <!-- Admin-only Inbox -->
+      <div class="admin-only hidden space-y-3">
+        <div class="section-rule">
+          <span class="font-mono text-xs uppercase tracking-widest">Inbox</span>
+          <span id="inbox-count" class="font-mono text-xs text-inkMuted">0 items</span>
         </div>
+        <div id="inbox-list" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- VIEW 6: Full-Page Blog Detail View -->
-    <section id="view-detail" class="hidden space-y-8">
-      <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-4">
-        <button onclick="switchTab(lastTab || 'library')" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-inkMuted hover:text-ink transition-colors">
-          ← Back
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="detail-fav-btn" onclick="toggleFavoriteFromDetail()" class="px-3 py-1.5 text-xs font-mono border border-borderSubtle text-inkMuted hover:text-ink transition-colors">☆ Favorite</button>
-          <button id="detail-relisten-btn" onclick="openRelistenPrompt()" class="px-3 py-1.5 text-xs font-mono border border-borderSubtle text-inkMuted hover:text-ink transition-colors">+ Log Relisten</button>
-          <button id="detail-edit-btn" onclick="openEditFromDetail()" class="px-3 py-1.5 text-xs font-semibold bg-ink text-[#0c0c0e] hover:bg-white transition-colors">Edit Review / Album</button>
-          <button id="detail-delete-btn" onclick="deleteFromDetail()" class="px-3 py-1.5 text-xs font-mono border border-borderSubtle text-inkMuted hover:text-red-400 transition-colors">Delete</button>
-        </div>
-      </div>
-
-      <!-- Hero -->
-      <div class="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
-        <img id="detail-cover" src="" alt="" class="w-40 sm:w-52 aspect-square object-cover border border-borderSubtle bg-surface shrink-0" />
-        <div class="space-y-3 flex-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="detail-tier-badge" class="px-2 py-0.5 text-xs font-mono font-bold border border-borderSubtle"></span>
-            <span id="detail-country-badge" class="hidden px-2 py-0.5 text-xs font-mono border border-borderSubtle text-inkMuted"></span>
-            <span id="detail-review-date" class="hidden font-mono text-[11px] text-inkMuted"></span>
-          </div>
-          <h1 id="detail-title" class="text-2xl sm:text-4xl font-bold tracking-tight text-ink"></h1>
-          <p id="detail-meta" class="text-sm sm:text-base text-inkMuted"></p>
-          <p id="detail-stats" class="font-mono text-xs text-inkMuted"></p>
-          <div id="detail-listens-history" class="flex flex-wrap gap-1.5 pt-1"></div>
-        </div>
-      </div>
-
-      <!-- Song Notes -->
-      <div id="detail-songs-section" class="space-y-4 border-t border-dashed border-borderSubtle pt-6">
-        <h3 class="font-mono text-xs uppercase tracking-widest text-inkMuted">Track Notes &amp; Favorites</h3>
-        <div id="detail-songs-list" class="space-y-3"></div>
-      </div>
-
-      <!-- Overall Album Review -->
-      <div class="space-y-4 border-t border-dashed border-borderSubtle pt-6">
-        <h3 class="font-mono text-xs uppercase tracking-widest text-inkMuted">Overall Album Thoughts</h3>
-        <article id="detail-review-text" class="font-review text-lg sm:text-xl text-ink/90 leading-8 whitespace-pre-line max-w-3xl"></article>
-      </div>
-    </section>
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-borderSubtle bg-bg mt-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+  <footer class="border-t border-border mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between font-mono text-[11px] text-inkMuted">
       <div class="flex items-center gap-4">
-        <span class="font-mono text-[11px] text-inkMuted uppercase tracking-widest">arsiblancas</span>
-        <a href="https://instagram.com/arsiblancas" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] text-inkMuted hover:text-ink transition-colors">
-          Instagram ↗
-        </a>
-        <button onclick="switchTab('contact')" class="font-mono text-[11px] text-inkMuted hover:text-ink transition-colors">
-          Submit / Contact
-        </button>
+        <span class="text-ink tracking-widest">ARSIBLANCAS</span>
+        <button onclick="switchTab('contact')" class="hover:text-ink">Submit / Contact</button>
       </div>
-      <button onclick="openAuthModal()" class="font-mono text-[10px] text-inkMuted/30 hover:text-inkMuted transition-colors" title="Admin">·</button>
+      <button onclick="openAuthModal()" title="Admin" class="text-inkMuted/40 hover:text-ink transition px-2">·</button>
     </div>
   </footer>
 
-  <!-- MODAL: Add / Edit Album -->
-  <div id="modal-album" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="handleBackdropClick(event, 'modal-album')">
-    <div class="bg-surface border border-borderSubtle max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-surface px-6 py-4 border-b border-borderSubtle flex items-center justify-between z-10">
-        <h3 id="modal-album-title" class="text-base font-bold text-ink">Add Album</h3>
-        <button onclick="closeModal('modal-album')" class="p-1.5 text-inkMuted hover:text-ink hover:bg-surfaceHover transition-colors">✕</button>
+  <!-- MODAL: ADD / EDIT ALBUM -->
+  <div id="modal-album" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 id="modal-album-title" class="font-bold text-lg">Add Album</h2>
+        <button onclick="closeAlbumModal()" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
       </div>
 
-      <form onsubmit="handleAlbumSubmit(event)" class="p-6 space-y-5">
-        <input type="hidden" id="form-id" />
-
-        <!-- iTunes / Apple Music Search -->
-        <div class="p-3.5 bg-bg border border-borderSubtle space-y-2">
-          <label class="block font-mono text-[10px] uppercase tracking-widest text-inkMuted">Quick Fill from Apple Music / iTunes</label>
-          <div class="flex gap-2">
-            <input id="itunes-query" type="text" placeholder="e.g. Room on Fire The Strokes" class="flex-1 px-3 py-1.5 bg-surface border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-            <button type="button" onclick="searchITunes()" class="px-3.5 py-1.5 bg-ink text-[#0c0c0e] text-xs font-semibold hover:bg-white transition-colors">Search</button>
-          </div>
-          <div id="itunes-results" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 max-h-48 overflow-y-auto"></div>
+      <!-- Combined iTunes + Deezer Search -->
+      <div class="space-y-2">
+        <label class="font-mono text-[10px] tracking-widest uppercase text-inkMuted">Quick Fill from iTunes / Deezer</label>
+        <div class="flex gap-2">
+          <input id="api-search-input" type="text" placeholder="e.g. Is This It The Strokes" onkeydown="if(event.key==='Enter')searchAlbumsAPI()" class="input-field" />
+          <button onclick="searchAlbumsAPI()" class="px-4 py-2 bg-ink text-bg font-mono text-xs font-bold rounded shrink-0">Search</button>
         </div>
+        <div id="api-search-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
 
-        <!-- Status Toggle -->
-        <div class="flex gap-2 font-mono text-xs">
-          <button type="button" id="status-btn-listened" onclick="setFormStatus('listened')" class="flex-1 py-2 border border-borderSubtle transition-colors">Listened</button>
-          <button type="button" id="status-btn-watchlist" onclick="setFormStatus('watchlist')" class="flex-1 py-2 border border-borderSubtle transition-colors">Watchlist</button>
-        </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="status-btn-listened" onclick="setFormStatus('listened')" class="py-2 font-mono text-xs rounded bg-ink text-bg font-bold">Listened</button>
+        <button id="status-btn-watchlist" onclick="setFormStatus('watchlist')" class="py-2 font-mono text-xs rounded border border-border text-inkMuted">Watchlist</button>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Album Title *</label>
-            <input id="form-title" type="text" required class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-          </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Artist *</label>
-            <input id="form-artist" type="text" required class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-          </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Release Year</label>
-            <input id="form-year" type="number" min="1900" max="2030" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-          </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Total Tracks</label>
-            <input id="form-track-count" type="number" min="1" max="300" value="10" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-          </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Country (auto or manual)</label>
-            <input id="form-country" type="text" placeholder="USA, Iceland, International..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-          </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Listen Date (optional)</label>
-            <input id="form-date" type="date" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-          </div>
-        </div>
-
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Cover Image URL</label>
-          <input id="form-cover" type="url" placeholder="https://..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          <label class="font-mono text-[10px] uppercase text-inkMuted">Album Title *</label>
+          <input id="form-title" type="text" class="input-field mt-1" />
         </div>
-
-        <!-- Tier Selector -->
-        <div id="form-tier-wrap" class="space-y-1.5">
-          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted">Tier Rating</label>
-          <div id="form-tier-buttons" class="flex flex-wrap gap-1.5 font-mono"></div>
+        <div>
+          <label class="font-mono text-[10px] uppercase text-inkMuted">Artist *</label>
+          <input id="form-artist" type="text" class="input-field mt-1" />
         </div>
-
-        <!-- Liked Songs & Optional Notes -->
-        <div id="form-songs-wrap" class="space-y-2">
-          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted">Liked Songs &amp; Optional Notes</label>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="song-title-input" type="text" placeholder="Song title..." class="flex-1 px-3 py-1.5 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-            <input id="song-note-input" type="text" placeholder="Optional note..." class="font-review flex-1 px-3 py-1.5 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-            <button type="button" onclick="addSongToForm()" class="px-3 py-1.5 bg-surfaceHover border border-borderSubtle text-xs font-mono hover:text-white">+ Add</button>
+        <div>
+          <label class="font-mono text-[10px] uppercase text-inkMuted">Release Year</label>
+          <input id="form-year" type="number" class="input-field mt-1" />
+        </div>
+        <div>
+          <label class="font-mono text-[10px] uppercase text-inkMuted">Total Tracks</label>
+          <input id="form-tracks" type="number" value="10" class="input-field mt-1" />
+        </div>
+        <div>
+          <label class="font-mono text-[10px] uppercase text-inkMuted">Country</label>
+          <input id="form-country" type="text" placeholder="USA, Iceland, International..." class="input-field mt-1" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between">
+            <label class="font-mono text-[10px] uppercase text-inkMuted">Listen Date (optional)</label>
+            <button type="button" onclick="document.getElementById('form-date').value=''" class="font-mono text-[10px] text-inkMuted hover:text-ink underline">Clear</button>
           </div>
-          <div id="form-songs-list" class="space-y-1.5"></div>
+          <input id="form-date" type="date" class="input-field mt-1" />
         </div>
+      </div>
 
-        <!-- Review -->
-        <div id="form-review-wrap">
-          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Overall Album Thoughts</label>
-          <textarea id="form-review" rows="5" placeholder="Write your full review in any language..." class="font-review w-full px-3 py-2 bg-bg border border-borderSubtle text-base text-ink leading-relaxed focus:outline-none focus:border-zinc-400 resize-y"></textarea>
-        </div>
+      <div>
+        <label class="font-mono text-[10px] uppercase text-inkMuted">Cover Image URL</label>
+        <input id="form-cover" type="text" placeholder="https://..." class="input-field mt-1" />
+      </div>
 
-        <div class="pt-3 border-t border-borderSubtle flex items-center justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-album')" class="px-4 py-2 text-xs text-inkMuted hover:text-ink">Cancel</button>
-          <button type="submit" class="px-5 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-semibold">Save Album</button>
+      <div>
+        <label class="font-mono text-[10px] uppercase text-inkMuted">Tier Rating</label>
+        <div id="form-tier-buttons" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+        <p class="font-mono text-[10px] text-inkMuted mt-1">* NR = Not Rated</p>
+      </div>
+
+      <div class="space-y-2">
+        <label class="font-mono text-[10px] uppercase text-inkMuted">Liked Songs &amp; Optional Notes</label>
+        <div class="flex gap-2">
+          <input id="song-title-input" type="text" placeholder="Song title..." class="input-field" />
+          <input id="song-note-input" type="text" placeholder="Optional note..." class="input-field" />
+          <button type="button" onclick="addSongToForm()" class="px-3 py-2 border border-border rounded font-mono text-xs hover:bg-surfaceHover shrink-0">+ Add</button>
         </div>
-      </form>
+        <div id="form-songs-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <div>
+        <label class="font-mono text-[10px] uppercase text-inkMuted">Overall Album Thoughts</label>
+        <textarea id="form-review" rows="3" class="input-field mt-1"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAlbumModal()" class="px-4 py-2 border border-border rounded font-mono text-xs text-inkMuted hover:text-ink">Cancel</button>
+        <button onclick="saveAlbum()" class="px-5 py-2 bg-ink text-bg rounded font-mono text-xs font-bold hover:bg-zinc-200">Save Album</button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL: New / Edit Journal Post -->
-  <div id="modal-journal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="handleBackdropClick(event, 'modal-journal')">
-    <div class="bg-surface border border-borderSubtle max-w-2xl w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-      <div class="sticky top-0 bg-surface px-6 py-4 border-b border-borderSubtle flex items-center justify-between z-10">
-        <h3 id="journal-modal-title" class="text-base font-bold text-ink">New Journal Post</h3>
-        <button onclick="closeModal('modal-journal')" class="p-1.5 text-inkMuted hover:text-ink hover:bg-surfaceHover">✕</button>
-      </div>
-      <form onsubmit="handleJournalSubmit(event)" class="p-6 space-y-4">
-        <input type="hidden" id="journal-id" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Title *</label>
-            <input id="journal-title" type="text" required placeholder="Post title..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-          </div>
+  <!-- MODAL: ALBUM DETAIL -->
+  <div id="modal-detail" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex gap-4">
+          <img id="detail-cover" src="" alt="" class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded border border-border bg-bg shrink-0" />
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Tag / Category</label>
-            <input id="journal-tag" type="text" placeholder="News, Essay, Thought..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+            <h2 id="detail-title" class="text-xl font-bold leading-tight"></h2>
+            <p id="detail-meta" class="font-mono text-xs text-inkMuted mt-1"></p>
+            <div class="flex items-center gap-2 mt-3">
+              <span id="detail-tier" class="px-2 py-0.5 rounded font-mono text-xs font-bold"></span>
+              <span id="detail-ratio" class="font-mono text-xs text-inkMuted"></span>
+            </div>
           </div>
         </div>
-        <div>
-          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Cover Image URL (optional)</label>
-          <input id="journal-cover" type="url" placeholder="https://..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted">Body *</label>
-            <span class="font-mono text-[10px] text-inkMuted">Tip: paste image URL or ![alt](url) on its own line</span>
-          </div>
-          <textarea id="journal-body" rows="8" required placeholder="Write freely in any language..." class="font-review w-full px-3 py-2 bg-bg border border-borderSubtle text-base text-ink leading-relaxed focus:outline-none focus:border-zinc-400 resize-y"></textarea>
-        </div>
-        <div class="pt-3 border-t border-borderSubtle flex items-center justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-journal')" class="px-4 py-2 text-xs text-inkMuted hover:text-ink">Cancel</button>
-          <button type="submit" class="px-5 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-semibold">Publish Post</button>
-        </div>
-      </form>
+        <button onclick="document.getElementById('modal-detail').classList.add('hidden')" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
+      </div>
+      <p id="detail-review" class="text-sm text-zinc-300 leading-relaxed"></p>
+      <div id="detail-songs-wrap" class="space-y-2">
+        <h3 class="font-mono text-[10px] uppercase tracking-widest text-inkMuted">Liked Songs</h3>
+        <div id="detail-songs" class="space-y-1.5"></div>
+      </div>
+      <div class="admin-only hidden flex flex-wrap items-center gap-2 pt-4 border-t border-border">
+        <button id="detail-fav-btn" onclick="toggleFavorite(currentDetailId)" class="px-3 py-1.5 border border-border rounded font-mono text-xs hover:bg-surfaceHover">☆ Favorite</button>
+        <button onclick="editAlbum(currentDetailId)" class="px-3 py-1.5 border border-border rounded font-mono text-xs hover:bg-surfaceHover">Edit</button>
+        <button onclick="deleteAlbum(currentDetailId)" class="px-3 py-1.5 border border-border rounded font-mono text-xs text-red-400 hover:bg-red-500/10 ml-auto">Delete</button>
+      </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-ink text-[#0c0c0e] font-mono text-xs font-semibold shadow-xl"></div>
-
-  <!-- MODAL: Admin Login -->
-  <div id="modal-auth" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="handleBackdropClick(event, 'modal-auth')">
-    <div class="bg-surface border border-borderSubtle max-w-sm w-full shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-borderSubtle flex items-center justify-between">
-        <h3 class="text-base font-bold text-ink">Admin Login</h3>
-        <button onclick="closeModal('modal-auth')" class="p-1.5 text-inkMuted hover:text-ink hover:bg-surfaceHover">✕</button>
+  <!-- MODAL: JOURNAL ADD/EDIT -->
+  <div id="modal-journal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-lg">Journal Post</h2>
+        <button onclick="document.getElementById('modal-journal').classList.add('hidden')" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
       </div>
-      <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Email</label>
-          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-        </div>
-        <div>
-          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Password</label>
-          <input id="auth-password" type="password" required placeholder="••••••••" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-        </div>
-        <button type="submit" class="w-full py-2.5 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-mono uppercase tracking-wider font-semibold transition-colors">
-          Sign In
-        </button>
-      </form>
+      <input id="jform-title" type="text" placeholder="Title" class="input-field" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="jform-tag" type="text" placeholder="Tag (Thought, Essay, News...)" class="input-field" />
+        <input id="jform-date" type="date" class="input-field" />
+      </div>
+      <input id="jform-cover" type="text" placeholder="Cover Image URL (optional)" class="input-field" />
+      <textarea id="jform-body" rows="8" placeholder="Write your post... Use ![caption](https://image-url) to embed images inline." class="input-field"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="document.getElementById('modal-journal').classList.add('hidden')" class="px-4 py-2 border border-border rounded font-mono text-xs text-inkMuted">Cancel</button>
+        <button onclick="saveJournalPost()" class="px-5 py-2 bg-ink text-bg rounded font-mono text-xs font-bold">Publish</button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL: Log Relisten -->
-  <div id="modal-relisten" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="handleBackdropClick(event, 'modal-relisten')">
-    <div class="bg-surface border border-borderSubtle max-w-sm w-full shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-borderSubtle flex items-center justify-between">
-        <h3 class="text-base font-bold text-ink">Log Relisten</h3>
-        <button onclick="closeModal('modal-relisten')" class="p-1.5 text-inkMuted hover:text-ink hover:bg-surfaceHover">✕</button>
+  <!-- MODAL: ADMIN AUTH -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-mono text-sm uppercase tracking-widest font-bold">Admin Login</h2>
+        <button onclick="document.getElementById('modal-auth').classList.add('hidden')" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
       </div>
-      <form onsubmit="handleRelistenSubmit(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Listen Date *</label>
-          <input id="relisten-date" type="date" required class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
-        </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-relisten')" class="px-4 py-2 text-xs text-inkMuted hover:text-ink">Cancel</button>
-          <button type="submit" class="px-4 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-semibold">Add Date</button>
-        </div>
-      </form>
+      <input id="auth-email" type="email" placeholder="Email" class="input-field" />
+      <input id="auth-password" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')adminSignIn()" class="input-field" />
+      <p id="auth-error" class="hidden text-xs text-red-400 font-mono"></p>
+      <button onclick="adminSignIn()" class="w-full py-2.5 bg-ink text-bg font-mono text-xs font-bold rounded hover:bg-zinc-200">Sign In</button>
     </div>
   </div>
 
   <script>
-    // --- Supabase Config ---
+    // --- SUPABASE ---
     const SUPABASE_URL = 'https://joawvzlzvksdfyuymbjq.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_vHN4I-qCe7gO61YAI5atDg_Wffgf5a5';
-    const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('https://'))
+    const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    let isAdmin = false;
-
-    const STORAGE_KEY = 'arsiblancas_albums_v1';
-    const JOURNAL_KEY = 'arsiblancas_journal_v1';
-    const INBOX_KEY = 'arsiblancas_inbox_v1';
-    const ARTIST_PHOTOS_KEY = 'arsiblancas_artist_photos_v1';
-
+    // --- CONSTANTS ---
     const TIERS = [
-      { id: 'S',  score: 10, color: '#eab308', bg: 'rgba(234,179,8,0.16)',  border: 'rgba(234,179,8,0.45)' },
-      { id: 'A+', score: 9,  color: '#22c55e', bg: 'rgba(34,197,94,0.16)',  border: 'rgba(34,197,94,0.45)' },
-      { id: 'A',  score: 8,  color: '#10b981', bg: 'rgba(16,185,129,0.16)', border: 'rgba(16,185,129,0.45)' },
-      { id: 'B',  score: 6.5,color: '#38bdf8', bg: 'rgba(56,189,248,0.16)', border: 'rgba(56,189,248,0.45)' },
-      { id: 'C',  score: 5,  color: '#a78bfa', bg: 'rgba(167,139,250,0.16)',border: 'rgba(167,139,250,0.45)' },
-      { id: 'D',  score: 3.5,color: '#f97316', bg: 'rgba(249,115,22,0.16)', border: 'rgba(249,115,22,0.45)' },
-      { id: 'E',  score: 2,  color: '#fb7185', bg: 'rgba(251,113,133,0.16)',border: 'rgba(251,113,133,0.45)' },
-      { id: 'F',  score: 1,  color: '#ef4444', bg: 'rgba(239,68,68,0.16)',  border: 'rgba(239,68,68,0.45)' },
+      { id: 'S',  score: 10,   color: '#eab308', bg: 'rgba(234,179,8,0.16)',   border: 'rgba(234,179,8,0.45)' },
+      { id: 'A+', score: 9,    color: '#22c55e', bg: 'rgba(34,197,94,0.16)',   border: 'rgba(34,197,94,0.45)' },
+      { id: 'A',  score: 8,    color: '#10b981', bg: 'rgba(16,185,129,0.16)',  border: 'rgba(16,185,129,0.45)' },
+      { id: 'B',  score: 6.5,  color: '#38bdf8', bg: 'rgba(56,189,248,0.16)',  border: 'rgba(56,189,248,0.45)' },
+      { id: 'C',  score: 5,    color: '#a78bfa', bg: 'rgba(167,139,250,0.16)', border: 'rgba(167,139,250,0.45)' },
+      { id: 'D',  score: 3.5,  color: '#f97316', bg: 'rgba(249,115,22,0.16)',  border: 'rgba(249,115,22,0.45)' },
+      { id: 'E',  score: 2,    color: '#fb7185', bg: 'rgba(251,113,133,0.16)', border: 'rgba(251,113,133,0.45)' },
+      { id: 'F',  score: 1,    color: '#ef4444', bg: 'rgba(239,68,68,0.16)',   border: 'rgba(239,68,68,0.45)' },
+      { id: 'NR', score: null, color: '#9ca3af', bg: 'rgba(156,163,175,0.16)', border: 'rgba(156,163,175,0.45)' },
     ];
     const TIER_MAP = Object.fromEntries(TIERS.map(t => [t.id, t]));
 
-    const COUNTRY_CODE_MAP = {
-      'usa': 'us', 'united states': 'us', 'us': 'us', 'abd': 'us', 'america': 'us',
-      'uk': 'gb', 'united kingdom': 'gb', 'gb': 'gb', 'england': 'gb', 'ingiltere': 'gb', 'scotland': 'gb', 'wales': 'gb',
-      'iceland': 'is', 'izlanda': 'is', 'is': 'is',
-      'turkey': 'tr', 'turkiye': 'tr', 'türkiye': 'tr', 'tr': 'tr',
-      'germany': 'de', 'almanya': 'de', 'de': 'de',
-      'france': 'fr', 'fransa': 'fr', 'fr': 'fr',
-      'japan': 'jp', 'japonya': 'jp', 'jp': 'jp',
-      'canada': 'ca', 'kanada': 'ca', 'ca': 'ca',
-      'australia': 'au', 'avustralya': 'au', 'au': 'au',
-      'sweden': 'se', 'isvec': 'se', 'se': 'se',
-      'norway': 'no', 'norvec': 'no', 'no': 'no',
-      'ireland': 'ie', 'irlanda': 'ie', 'ie': 'ie',
-      'italy': 'it', 'italya': 'it', 'it': 'it',
-      'spain': 'es', 'ispanya': 'es', 'es': 'es',
-      'brazil': 'br', 'brezilya': 'br', 'br': 'br',
-      'netherlands': 'nl', 'hollanda': 'nl', 'nl': 'nl',
-      'south korea': 'kr', 'korea': 'kr', 'kr': 'kr',
-      'russia': 'ru', 'rusya': 'ru', 'ru': 'ru',
-      'new zealand': 'nz', 'nz': 'nz',
-      'belgium': 'be', 'be': 'be',
-      'denmark': 'dk', 'dk': 'dk',
-      'finland': 'fi', 'fi': 'fi',
-      'mexico': 'mx', 'mx': 'mx',
-      'argentina': 'ar', 'ar': 'ar',
-      'poland': 'pl', 'pl': 'pl',
+    const COUNTRY_CODES = {
+      'usa': 'us', 'united states': 'us', 'us': 'us',
+      'uk': 'gb', 'united kingdom': 'gb', 'england': 'gb',
+      'iceland': 'is', 'izlanda': 'is',
+      'turkey': 'tr', 'türkiye': 'tr', 'turkiye': 'tr',
+      'france': 'fr', 'germany': 'de', 'japan': 'jp', 'canada': 'ca',
+      'australia': 'au', 'ireland': 'ie', 'sweden': 'se', 'norway': 'no',
+      'italy': 'it', 'spain': 'es', 'brazil': 'br', 'netherlands': 'nl',
     };
 
-    const SAMPLE_DATA = [
-      {
-        id: 'sample-1',
-        title: 'Room on Fire',
-        artist: 'The Strokes',
-        year: 2003,
-        trackCount: 11,
-        country: 'USA',
-        status: 'listened',
-        tier: 'S',
-        favorite: true,
-        cover: '',
-        listens: ['2026-01-12'],
-        review: 'First-album energy carried forward with sharper, tighter production.',
-        songs: [
-          { title: 'What Ever Happened?', note: 'Instant opener.' },
-          { title: 'Reptilia', note: '' },
-          { title: 'Automatic Stop', note: '' },
-          { title: '12:51', note: '' },
-        ]
-      },
-      {
-        id: 'sample-2',
-        title: 'The Velvet Underground & Nico',
-        artist: 'The Velvet Underground',
-        year: 1967,
-        trackCount: 11,
-        country: 'USA',
-        status: 'listened',
-        tier: 'A+',
-        favorite: true,
-        cover: '',
-        listens: ['2026-02-04'],
-        review: 'The starting point of alternative music. Every listen reveals a new texture.',
-        songs: [
-          { title: 'Sunday Morning', note: '' },
-          { title: 'Venus in Furs', note: '' },
-          { title: 'Heroin', note: 'Still unmatched.' },
-          { title: 'I\'ll Be Your Mirror', note: '' },
-        ]
-      },
-      {
-        id: 'sample-3',
-        title: 'Ágætis byrjun',
-        artist: 'Sigur Rós',
-        year: 1999,
-        trackCount: 10,
-        country: 'Iceland',
-        status: 'listened',
-        tier: 'A',
-        favorite: false,
-        cover: '',
-        listens: ['2026-03-19'],
-        review: 'A post-rock classic that dissolves time with headphones late at night.',
-        songs: [
-          { title: 'Svefn-g-englar', note: '' },
-          { title: 'Starálfur', note: '' },
-          { title: 'Olsen Olsen', note: '' },
-        ]
-      }
-    ];
+    const SAMPLE_DATA = {
+      albums: [
+        {
+          id: 'sample-1', status: 'listened', title: 'Room on Fire', artist: 'The Strokes',
+          year: 2003, trackCount: 11, country: 'USA', tier: 'S', favorite: true, cover: '',
+          listens: ['2026-12-22'],
+          review: 'İlk albümün enerjisini biraz daha keskin ve olgun bir prodüksiyonla sürdürüyor.',
+          likedSongs: [{ title: 'Reptilia' }, { title: '12:51' }, { title: 'Automatic Stop' }, { title: 'Under Control' }],
+        },
+        {
+          id: 'sample-2', status: 'listened', title: 'The Velvet Underground & Nico', artist: 'The Velvet Underground',
+          year: 1967, trackCount: 11, country: 'USA', tier: 'A+', favorite: true, cover: '',
+          listens: ['2026-12-21'],
+          review: 'Alternatif müziğin çıkış noktası. Her dinleyişte farklı bir detay yakalanıyor.',
+          likedSongs: [{ title: 'Sunday Morning' }, { title: 'Heroin' }, { title: 'Femme Fatale' }, { title: 'All Tomorrow\'s Parties' }],
+        },
+        {
+          id: 'sample-3', status: 'listened', title: 'Ágætis byrjun', artist: 'Sigur Rós',
+          year: 1999, trackCount: 10, country: 'Iceland', tier: 'A', favorite: false, cover: '',
+          listens: ['2026-12-20'],
+          review: 'Gece kulaklıkla dinlendiğinde zaman algısını sıfırlayan bir post-rock klasiği.',
+          likedSongs: [{ title: 'Svefn-g-englar' }, { title: 'Starálfur' }, { title: 'Viðrar vel til loftárása' }],
+        },
+      ],
+      journalPosts: [
+        {
+          id: 'j-1', tag: 'Thought', date: '2026-12-24',
+          title: 'Why I Still Prefer Full Albums Over Playlists',
+          cover: '', likes: 0, views: 0,
+          body: 'Algorithmic playlists are convenient when you just need background noise, but they flatten the way music actually sticks with you. Listening to a full album from track one to the end preserves the pacing, transitions, and emotional arc the artist intended.'
+        }
+      ],
+      artistPhotos: {}
+    };
 
-    const SAMPLE_JOURNAL = [
-      {
-        id: 'j-sample-1',
-        title: 'Why I stopped trusting algorithms to pick my albums',
-        tag: 'Essay',
-        date: '2026-12-20',
-        cover: '',
-        body: 'Streaming made everything infinitely available, yet somehow listening started to feel thinner.\n\nWhen you pick an album yourself, read its liner notes, and sit with it start to finish, even the flaws become part of the memory. That is the whole reason arsiblancas exists: a slow, quiet room for music that stays.'
-      }
-    ];
-
+    // --- STATE ---
     let albums = [];
     let journalPosts = [];
-    let submissions = [];
     let artistPhotos = {};
-
+    let submissions = [];
+    let isAdmin = false;
     let currentTab = 'home';
-    let lastTab = 'library';
-    let activeTierFilter = 'ALL';
     let artistSort = 'ratio';
-    let selectedArtistKey = null;
-    let selectedCountryKey = null;
+    let editingAlbumId = null;
+    let editingJournalId = null;
     let currentDetailId = null;
     let currentJournalId = null;
     let formStatus = 'listened';
     let formTier = 'A';
     let formSongs = [];
-    let submissionType = 'rec';
+    let subType = 'rec';
+    let lastSearchResults = [];
 
-    // --- Helpers ---
-    function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    // --- HELPERS ---
+    function escapeHTML(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
-
-    function normalizeKey(str) {
-      return String(str ?? '')
-        .replace(/İ/g, 'i')
-        .replace(/I/g, 'i')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim();
-    }
-
     function showToast(msg) {
       const el = document.getElementById('toast');
-      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
-
-    function getCoverPlaceholder(title) {
-      const safe = encodeURIComponent(String(title || 'Album').slice(0, 18));
-      return `https://placehold.co/400x400/16161a/9898a0?text=${safe}`;
+    function countryCode(name) {
+      return COUNTRY_CODES[String(name || '').trim().toLowerCase()] || '';
     }
-
     function getAlbumListens(a) {
-      if (Array.isArray(a.listens)) return a.listens.filter(Boolean);
-      if (a.date) return [a.date];
-      return [];
+      return Array.isArray(a.listens) ? a.listens.filter(Boolean) : [];
     }
-
-    function normalizeSong(s) {
-      if (typeof s === 'string') return { title: s, note: '' };
-      return { title: s?.title || '', note: s?.note || '' };
-    }
-
-    // --- Storage & Supabase Sync ---
-    function loadLocal() {
-      try {
-        const rawAlbums = localStorage.getItem(STORAGE_KEY);
-        albums = rawAlbums ? JSON.parse(rawAlbums) : SAMPLE_DATA;
-        const rawJournal = localStorage.getItem(JOURNAL_KEY);
-        journalPosts = rawJournal ? JSON.parse(rawJournal) : SAMPLE_JOURNAL;
-        const rawInbox = localStorage.getItem(INBOX_KEY);
-        submissions = rawInbox ? JSON.parse(rawInbox) : [];
-        const rawPhotos = localStorage.getItem(ARTIST_PHOTOS_KEY);
-        artistPhotos = rawPhotos ? JSON.parse(rawPhotos) : {};
-      } catch (e) {
-        albums = SAMPLE_DATA;
-        journalPosts = SAMPLE_JOURNAL;
-        submissions = [];
-        artistPhotos = {};
-      }
-    }
-
     function saveLocal() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(albums));
-        localStorage.setItem(JOURNAL_KEY, JSON.stringify(journalPosts));
-        localStorage.setItem(INBOX_KEY, JSON.stringify(submissions));
-        localStorage.setItem(ARTIST_PHOTOS_KEY, JSON.stringify(artistPhotos));
+        localStorage.setItem('arsiblancas_state', JSON.stringify({ albums, journalPosts, artistPhotos }));
       } catch (e) {}
     }
-
-    async function syncFromSupabase() {
-      if (!supabaseClient) return;
+    function loadLocal() {
       try {
-        const { data, error } = await supabaseClient
-          .from('site_state')
-          .select('albums, journal_posts, artist_photos')
-          .eq('id', 1)
-          .maybeSingle();
-
-        if (!error && data) {
-          if (Array.isArray(data.albums) && data.albums.length) albums = data.albums;
-          if (Array.isArray(data.journal_posts)) journalPosts = data.journal_posts;
-          if (data.artist_photos && typeof data.artist_photos === 'object') artistPhotos = data.artist_photos;
-          saveLocal();
-          renderCurrentView();
+        const raw = localStorage.getItem('arsiblancas_state');
+        if (raw) {
+          const d = JSON.parse(raw);
+          albums = Array.isArray(d.albums) ? d.albums : SAMPLE_DATA.albums;
+          journalPosts = Array.isArray(d.journalPosts) ? d.journalPosts : SAMPLE_DATA.journalPosts;
+          artistPhotos = d.artistPhotos || {};
+          return;
         }
       } catch (e) {}
-
-      if (isAdmin) {
-        await loadSubmissionsFromSupabase();
-      }
+      albums = JSON.parse(JSON.stringify(SAMPLE_DATA.albums));
+      journalPosts = JSON.parse(JSON.stringify(SAMPLE_DATA.journalPosts));
+      artistPhotos = {};
     }
 
+    // --- SUPABASE SYNC ---
+    async function loadFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.from('site_state').select('*').eq('id', 1).maybeSingle();
+        if (data) {
+          if (Array.isArray(data.albums) && data.albums.length) albums = data.albums;
+          if (Array.isArray(data.journal_posts) && data.journal_posts.length) journalPosts = data.journal_posts;
+          if (data.artist_photos) artistPhotos = data.artist_photos;
+          saveLocal();
+          renderAll();
+        }
+      } catch (e) {}
+    }
     async function pushToSupabase() {
-      saveLocal();
       if (!supabaseClient || !isAdmin) return;
       try {
         await supabaseClient.from('site_state').upsert({
-          id: 1,
-          albums,
-          journal_posts: journalPosts,
-          artist_photos: artistPhotos,
-          updated_at: new Date().toISOString()
+          id: 1, albums, journal_posts: journalPosts, artist_photos: artistPhotos, updated_at: new Date().toISOString()
         });
-      } catch (e) {
-        showToast('Cloud sync failed (saved locally)');
-      }
+      } catch (e) {}
     }
-
-    async function loadSubmissionsFromSupabase() {
+    async function loadSubmissions() {
       if (!supabaseClient || !isAdmin) return;
       try {
-        const { data, error } = await supabaseClient
-          .from('submissions')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (!error && Array.isArray(data)) {
-          submissions = data;
-          renderContact();
-        }
+        const { data } = await supabaseClient.from('submissions').select('*').order('created_at', { ascending: false });
+        if (data) { submissions = data; renderInbox(); }
       } catch (e) {}
     }
 
-    function updateAuthUI() {
-      const btn = document.getElementById('auth-btn');
-      if (btn) {
-        btn.textContent = isAdmin ? 'Sign Out' : 'Admin Login';
-        btn.classList.toggle('hidden', !isAdmin);
-      }
+    // --- AUTH ---
+    function applyAdminUI() {
       document.querySelectorAll('.admin-only').forEach(el => {
         el.classList.toggle('hidden', !isAdmin);
       });
+      renderHome();
+      if (currentTab === 'journal-detail' && currentJournalId) {
+        const p = journalPosts.find(x => x.id === currentJournalId);
+        if (p) document.getElementById('jdetail-views').textContent = `${p.views || 0} views`;
+      }
     }
-
     function openAuthModal() {
-      if (isAdmin) {
-        handleAdminLogout();
-        return;
-      }
-      document.getElementById('modal-auth')?.classList.remove('hidden');
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('modal-auth').classList.remove('hidden');
     }
-
-    async function handleAdminLogin(e) {
-      e.preventDefault();
-      if (!supabaseClient) {
-        showToast('Supabase client not available');
-        return;
-      }
+    async function adminSignIn() {
+      if (!supabaseClient) return;
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        showToast(error.message || 'Login failed');
+      const errEl = document.getElementById('auth-error');
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error || !data.session) {
+        errEl.textContent = error?.message || 'Login failed';
+        errEl.classList.remove('hidden');
         return;
       }
       isAdmin = true;
-      updateAuthUI();
-      closeModal('modal-auth');
+      document.getElementById('modal-auth').classList.add('hidden');
+      applyAdminUI();
+      loadSubmissions();
       showToast('Signed in as Admin');
-      await loadSubmissionsFromSupabase();
-      renderCurrentView();
     }
-
-    async function handleAdminLogout() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
+    async function adminSignOut() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
       isAdmin = false;
-      updateAuthUI();
+      applyAdminUI();
       showToast('Signed out');
-      renderCurrentView();
     }
 
-    // --- Navigation ---
+    // --- NAVIGATION ---
     function switchTab(tab) {
-      if (tab !== 'detail' && tab !== 'journal-detail') {
-        lastTab = tab;
-      }
       currentTab = tab;
-
-      const views = ['home', 'library', 'watchlist', 'tierlist', 'artists', 'countries', 'journal', 'journal-detail', 'contact', 'detail'];
-      views.forEach(v => {
-        const el = document.getElementById(`view-${v}`);
-        if (el) el.classList.toggle('hidden', v !== tab);
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab || (tab === 'journal-detail' && b.dataset.tab === 'journal'));
       });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAll();
+    }
 
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tab || (tab === 'journal-detail' && btn.dataset.tab === 'journal');
-        btn.classList.toggle('bg-surfaceHover', active);
-        btn.classList.toggle('text-ink', active);
-        btn.classList.toggle('text-inkMuted', !active);
+    // --- JSONP HELPER FOR DEEZER ---
+    function jsonp(url) {
+      return new Promise((resolve) => {
+        const cb = 'dz_cb_' + Math.random().toString(36).slice(2);
+        const s = document.createElement('script');
+        window[cb] = (data) => { delete window[cb]; s.remove(); resolve(data); };
+        s.onerror = () => { delete window[cb]; s.remove(); resolve(null); };
+        s.src = url + (url.includes('?') ? '&' : '?') + 'output=jsonp&callback=' + cb;
+        document.body.appendChild(s);
       });
-
-      renderCurrentView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    function renderCurrentView() {
-      updateCounts();
-      if (currentTab === 'home') renderHome();
-      else if (currentTab === 'library') renderLibrary();
-      else if (currentTab === 'watchlist') renderWatchlist();
-      else if (currentTab === 'tierlist') renderTierList();
-      else if (currentTab === 'artists') renderArtists();
-      else if (currentTab === 'countries') renderCountries();
-      else if (currentTab === 'journal') renderJournal();
-      else if (currentTab === 'journal-detail' && currentJournalId) openJournalDetail(currentJournalId);
-      else if (currentTab === 'contact') renderContact();
-      else if (currentTab === 'detail' && currentDetailId) openDetail(currentDetailId);
-    }
-
-    function updateCounts() {
-      const listened = albums.filter(a => a.status !== 'watchlist').length;
-      const watch = albums.filter(a => a.status === 'watchlist').length;
-      const cl = document.getElementById('count-library');
-      const cw = document.getElementById('count-watchlist');
-      if (cl) cl.textContent = listened;
-      if (cw) cw.textContent = watch;
-    }
-
-    // --- Cards ---
-    function renderAlbumCard(a) {
-      const tier = TIER_MAP[a.tier];
-      const cover = a.cover || getCoverPlaceholder(a.title);
-      const badge = (a.status !== 'watchlist' && tier)
-        ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 text-[10px] font-mono font-bold border" style="color:${tier.color};background:#121215e6;border-color:${tier.border};">${escapeHTML(tier.id)}</span>`
-        : '';
-      return `
-        <button onclick="openDetail('${escapeHTML(a.id)}')" class="album-card group text-left w-full focus:outline-none">
-          <div class="cover-wrap relative aspect-square bg-surface border border-borderSubtle overflow-hidden transition-all">
-            <img src="${escapeHTML(cover)}" alt="${escapeHTML(a.title)}" loading="lazy"
-                 onerror="this.onerror=null;this.src='${getCoverPlaceholder(a.title)}';"
-                 class="w-full h-full object-cover" />
-            ${badge}
-          </div>
-          <div class="mt-2 space-y-0.5">
-            <p class="text-sm font-medium text-ink truncate group-hover:underline">${escapeHTML(a.title)}</p>
-            <p class="text-xs text-inkMuted truncate">${escapeHTML(a.artist)}${a.year ? ` · ${escapeHTML(a.year)}` : ''}</p>
-          </div>
-        </button>
-      `;
-    }
-
-    // --- Home ---
-    function renderHome() {
-      const listened = albums.filter(a => a.status !== 'watchlist');
-      const currentYear = String(new Date().getFullYear());
-      const yearEl = document.getElementById('home-year');
-      if (yearEl) yearEl.textContent = currentYear;
-
-      const yearCount = listened.filter(a => getAlbumListens(a).some(d => d.startsWith(currentYear))).length;
-      document.getElementById('home-year-count').textContent = yearCount;
-      document.getElementById('home-total-count').textContent = listened.length;
-
-      // Favorites
-      const favs = listened.filter(a => a.favorite).slice(0, 4);
-      const favGrid = document.getElementById('home-favorites-grid');
-      const favEmpty = document.getElementById('home-favorites-empty');
-      favGrid.innerHTML = favs.map(renderAlbumCard).join('');
-      favEmpty.classList.toggle('hidden', favs.length > 0);
-
-      // Recent dated listens
-      const recents = listened
-        .map(a => {
-          const dates = getAlbumListens(a).slice().sort().reverse();
-          return dates.length ? { album: a, latest: dates[0] } : null;
-        })
-        .filter(Boolean)
-        .sort((x, y) => y.latest.localeCompare(x.latest))
-        .slice(0, 4)
-        .map(x => x.album);
-      document.getElementById('home-recents-grid').innerHTML = recents.map(renderAlbumCard).join('');
-      document.getElementById('home-recents-empty').classList.toggle('hidden', recents.length > 0);
-
-      // Recent reviews
-      const reviewed = listened.filter(a => (a.review || '').trim()).slice(0, 4);
-      const revList = document.getElementById('home-reviews-list');
-      revList.innerHTML = reviewed.map(a => {
-        const tier = TIER_MAP[a.tier];
-        const cover = a.cover || getCoverPlaceholder(a.title);
-        return `
-          <button onclick="openDetail('${escapeHTML(a.id)}')" class="text-left flex gap-4 p-4 bg-surface border border-borderSubtle hover:border-zinc-500 transition-colors">
-            <img src="${escapeHTML(cover)}" onerror="this.onerror=null;this.src='${getCoverPlaceholder(a.title)}';" class="w-16 h-16 object-cover border border-borderSubtle shrink-0" />
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <p class="font-semibold text-sm text-ink truncate">${escapeHTML(a.title)}</p>
-                ${tier ? `<span class="px-1.5 py-0.5 text-[10px] font-mono font-bold border" style="color:${tier.color};background:${tier.bg};border-color:${tier.border};">${escapeHTML(tier.id)}</span>` : ''}
-              </div>
-              <p class="text-xs text-inkMuted truncate">${escapeHTML(a.artist)}</p>
-              <p class="font-review text-sm text-ink/85 line-clamp-2">${escapeHTML(a.review)}</p>
-            </div>
-          </button>
-        `;
-      }).join('');
-      document.getElementById('home-reviews-empty').classList.toggle('hidden', reviewed.length > 0);
-
-      renderMiniCharts(listened);
-
-      // Latest Journal
-      const latestJ = journalPosts.slice(0, 2);
-      const jList = document.getElementById('home-journal-list');
-      jList.innerHTML = latestJ.map(p => `
-        <button onclick="openJournalDetail('${escapeHTML(p.id)}')" class="text-left p-5 bg-surface border border-borderSubtle hover:border-zinc-500 transition-colors space-y-2">
-          <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-inkMuted">
-            ${p.tag ? `<span class="px-1.5 py-0.5 border border-borderSubtle">${escapeHTML(p.tag)}</span>` : ''}
-            <span>${escapeHTML(p.date || '')}</span>
-          </div>
-          <h4 class="font-semibold text-base text-ink">${escapeHTML(p.title)}</h4>
-          <p class="font-review text-sm text-inkMuted line-clamp-2">${escapeHTML(p.body)}</p>
-        </button>
-      `).join('');
-      document.getElementById('home-journal-empty').classList.toggle('hidden', latestJ.length > 0);
-    }
-
-    function renderMiniCharts(listened) {
-      // Tier chart (F -> S)
-      const ordered = [...TIERS].reverse();
-      const counts = ordered.map(t => ({
-        tier: t,
-        count: listened.filter(a => a.tier === t.id).length
+    async function fetchDeezerAlbums(q) {
+      const data = await jsonp(`https://api.deezer.com/search/album?q=${encodeURIComponent(q)}&limit=6`);
+      if (!data?.data) return [];
+      return data.data.map(item => ({
+        source: 'deezer',
+        id: item.id,
+        title: item.title,
+        artist: item.artist?.name || '',
+        year: '',
+        trackCount: item.nb_tracks || 10,
+        cover: item.cover_xl || item.cover_big || item.cover_medium || ''
       }));
-      const maxT = Math.max(1, ...counts.map(c => c.count));
-      document.getElementById('chart-tier-total').textContent = listened.length;
-      document.getElementById('chart-tiers').innerHTML = counts.map(c => {
-        const h = c.count ? Math.max(10, Math.round((c.count / maxT) * 100)) : 4;
-        const label = `${c.tier.id}: ${c.count} ${c.count === 1 ? 'album' : 'albums'}`;
-        return `<button type="button"
-          onmouseenter="document.getElementById('chart-tier-hover').textContent='${escapeHTML(label)}'"
-          onmouseleave="document.getElementById('chart-tier-hover').textContent=''"
-          onclick="document.getElementById('chart-tier-hover').textContent='${escapeHTML(label)}'"
-          title="${escapeHTML(label)}"
-          class="flex-1 h-full flex items-end focus:outline-none">
-          <div class="w-full transition-all" style="height:${h}%;background:${c.count ? c.tier.color : '#2a2a30'};opacity:${c.count ? 0.85 : 0.4};"></div>
-        </button>`;
-      }).join('');
-
-      // Decades chart
-      const decadeMap = {};
-      listened.forEach(a => {
-        const y = parseInt(a.year, 10);
-        if (!isNaN(y) && y >= 1900 && y <= 2030) {
-          const dec = Math.floor(y / 10) * 10;
-          decadeMap[dec] = (decadeMap[dec] || 0) + 1;
-        }
-      });
-      const decades = Object.keys(decadeMap).map(Number).sort((a, b) => a - b);
-      const maxD = Math.max(1, ...decades.map(d => decadeMap[d]));
-      document.getElementById('chart-decade-total').textContent = decades.reduce((s, d) => s + decadeMap[d], 0);
-      document.getElementById('chart-decades').innerHTML = decades.length
-        ? decades.map(d => {
-            const h = Math.max(10, Math.round((decadeMap[d] / maxD) * 100));
-            const label = `${d}s: ${decadeMap[d]} ${decadeMap[d] === 1 ? 'album' : 'albums'}`;
-            return `<button type="button"
-              onmouseenter="document.getElementById('chart-decade-hover').textContent='${escapeHTML(label)}'"
-              onmouseleave="document.getElementById('chart-decade-hover').textContent=''"
-              onclick="document.getElementById('chart-decade-hover').textContent='${escapeHTML(label)}'"
-              title="${escapeHTML(label)}"
-              class="flex-1 h-full flex items-end focus:outline-none">
-              <div class="w-full bg-zinc-300/80 hover:bg-white transition-all" style="height:${h}%;"></div>
-            </button>`;
-          }).join('')
-        : `<div class="w-full text-[11px] font-mono text-inkMuted">No year data yet</div>`;
-      document.getElementById('chart-decade-labels').innerHTML = decades.length
-        ? decades.map(d => `<span>${d}s</span>`).join('')
-        : '';
     }
-
-    // --- Library ---
-    function renderLibrary() {
-      const filtersWrap = document.getElementById('tier-filters');
-      const allFilters = ['ALL', ...TIERS.map(t => t.id)];
-      filtersWrap.innerHTML = allFilters.map(id => {
-        const active = activeTierFilter === id;
-        return `<button onclick="setTierFilter('${id}')" class="px-2.5 py-1 text-[11px] border ${active ? 'bg-ink text-[#0c0c0e] border-ink font-semibold' : 'bg-surface border-borderSubtle text-inkMuted hover:text-ink'} transition-colors">${id}</button>`;
-      }).join('');
-
-      const q = (document.getElementById('search-library')?.value || '').trim().toLowerCase();
-      const list = albums.filter(a => {
-        if (a.status === 'watchlist') return false;
-        if (activeTierFilter !== 'ALL' && a.tier !== activeTierFilter) return false;
-        if (q && !(`${a.title} ${a.artist}`).toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      document.getElementById('library-grid').innerHTML = list.map(renderAlbumCard).join('');
-      document.getElementById('library-empty').classList.toggle('hidden', list.length > 0);
-    }
-
-    function setTierFilter(id) {
-      activeTierFilter = id;
-      renderLibrary();
-    }
-
-    // --- Watchlist ---
-    function renderWatchlist() {
-      const list = albums.filter(a => a.status === 'watchlist');
-      document.getElementById('watchlist-grid').innerHTML = list.map(renderAlbumCard).join('');
-      document.getElementById('watchlist-empty').classList.toggle('hidden', list.length > 0);
-    }
-
-    // --- Tier List ---
-    function renderTierList() {
-      const listened = albums.filter(a => a.status !== 'watchlist');
-      const container = document.getElementById('tierlist-container');
-      const empty = document.getElementById('tierlist-empty');
-      empty.classList.toggle('hidden', listened.length > 0);
-      if (!listened.length) {
-        container.innerHTML = '';
-        return;
-      }
-
-      container.innerHTML = TIERS.map(t => {
-        const items = listened.filter(a => a.tier === t.id);
-        return `
-          <div class="flex border border-borderSubtle bg-surface min-h-[84px]">
-            <div class="w-16 sm:w-20 shrink-0 flex items-center justify-center font-mono font-bold text-lg border-r border-borderSubtle" style="color:${t.color};background:${t.bg};">
-              ${t.id}
-            </div>
-            <div class="flex-1 p-2 flex flex-wrap gap-2 items-center">
-              ${items.map(a => `
-                <button onclick="openDetail('${escapeHTML(a.id)}')" title="${escapeHTML(a.title)} — ${escapeHTML(a.artist)}" class="w-14 h-14 sm:w-16 sm:h-16 border border-borderSubtle hover:border-white overflow-hidden shrink-0">
-                  <img src="${escapeHTML(a.cover || getCoverPlaceholder(a.title))}" onerror="this.onerror=null;this.src='${getCoverPlaceholder(a.title)}';" class="w-full h-full object-cover" />
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // --- Top 100 Artists ---
-    function setArtistSort(mode) {
-      artistSort = mode;
-      renderArtists();
-    }
-
-    function selectArtist(key) {
-      selectedArtistKey = selectedArtistKey === key ? null : key;
-      renderArtists();
-    }
-
-    function clearSelectedArtist() {
-      selectedArtistKey = null;
-      renderArtists();
-    }
-
-    function renderArtists() {
-      const btnRatio = document.getElementById('sort-ratio');
-      const btnAvg = document.getElementById('sort-avg');
-      if (btnRatio && btnAvg) {
-        btnRatio.className = `px-3 py-1.5 border border-borderSubtle transition-colors ${artistSort === 'ratio' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-surface text-inkMuted'}`;
-        btnAvg.className = `px-3 py-1.5 border border-borderSubtle transition-colors ${artistSort === 'avg' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-surface text-inkMuted'}`;
-      }
-
-      const map = {};
-      albums.filter(a => a.status !== 'watchlist').forEach(a => {
-        const key = normalizeKey(a.artist);
-        if (!key) return;
-        if (!map[key]) {
-          map[key] = { key, name: a.artist, albums: [], liked: 0, total: 0, scoreSum: 0, scoreCount: 0 };
-        }
-        map[key].albums.push(a);
-        map[key].liked += (a.songs || []).length;
-        map[key].total += Number(a.trackCount) || 10;
-        if (TIER_MAP[a.tier]) {
-          map[key].scoreSum += TIER_MAP[a.tier].score;
-          map[key].scoreCount += 1;
-        }
-      });
-
-      const rows = Object.values(map).map(r => ({
-        ...r,
-        ratio: r.total ? (r.liked / r.total) * 100 : 0,
-        avg: r.scoreCount ? r.scoreSum / r.scoreCount : 0
-      }));
-      rows.sort((a, b) => artistSort === 'ratio' ? (b.ratio - a.ratio || b.avg - a.avg) : (b.avg - a.avg || b.ratio - a.ratio));
-      const top = rows.slice(0, 100);
-
-      document.getElementById('artists-empty').classList.toggle('hidden', top.length > 0);
-      document.getElementById('artists-tbody').innerHTML = top.map((r, i) => {
-        const bgPhoto = i < 3 && artistPhotos[r.key]
-          ? `style="background-image:linear-gradient(90deg, rgba(18,18,21,0.92), rgba(18,18,21,0.68), rgba(18,18,21,0.92)), url('${escapeHTML(artistPhotos[r.key])}');background-size:cover;background-position:center;"`
-          : '';
-        return `
-          <tr onclick="selectArtist('${escapeHTML(r.key)}')" class="cursor-pointer hover:bg-surfaceHover/60 transition-colors" ${bgPhoto}>
-            <td class="py-3.5 px-4 font-mono text-xs font-bold text-ink">${i + 1}</td>
-            <td class="py-3.5 px-4 font-semibold text-sm text-ink">${escapeHTML(r.name)}</td>
-            <td class="py-3.5 px-4 text-center font-mono text-xs text-inkMuted">${r.albums.length}</td>
-            <td class="py-3.5 px-4 text-center font-mono text-xs text-inkMuted"><span class="text-ink">${r.liked}</span> / ${r.total}</td>
-            <td class="py-3.5 px-4 font-mono text-xs">
-              <div class="flex items-center gap-3">
-                <span class="w-12 text-ink">${r.ratio.toFixed(1)}%</span>
-                <div class="w-24 h-1 bg-borderSubtle"><div class="h-full bg-zinc-200" style="width:${Math.min(100, r.ratio)}%;"></div></div>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 text-right font-mono text-xs text-ink">${r.avg.toFixed(1)}<span class="text-inkMuted">/10</span></td>
-          </tr>
-        `;
-      }).join('');
-
-      const sec = document.getElementById('artist-albums-section');
-      if (selectedArtistKey && map[selectedArtistKey]) {
-        sec.classList.remove('hidden');
-        document.getElementById('artist-albums-title').textContent = map[selectedArtistKey].name;
-        document.getElementById('artist-albums-grid').innerHTML = map[selectedArtistKey].albums.map(renderAlbumCard).join('');
-      } else {
-        sec.classList.add('hidden');
-      }
-
-      // Fetch profile photos for top 3 artists if missing
-      ensureTopArtistPhotos(top.slice(0, 3));
-    }
-
     async function fetchDeezerArtistPhoto(name) {
-      return new Promise(resolve => {
-        const cbName = `__dz_art_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-        const script = document.createElement('script');
-        const cleanup = () => {
-          delete window[cbName];
-          script.remove();
-        };
-        const timer = setTimeout(() => { cleanup(); resolve(''); }, 4000);
-        window[cbName] = (data) => {
-          clearTimeout(timer);
-          const pic = data?.data?.[0]?.picture_xl || data?.data?.[0]?.picture_big || '';
-          cleanup();
-          resolve(pic);
-        };
-        script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=1&output=jsonp&callback=${cbName}`;
-        script.onerror = () => { clearTimeout(timer); cleanup(); resolve(''); };
-        document.body.appendChild(script);
-      });
+      const data = await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=1`);
+      return data?.data?.[0]?.picture_xl || data?.data?.[0]?.picture_big || '';
     }
 
-    const __pendingArtistPhotos = new Set();
-    async function ensureTopArtistPhotos(top3) {
-      let updated = false;
-      for (const r of top3) {
-        if (artistPhotos[r.key] || __pendingArtistPhotos.has(r.key)) continue;
-        __pendingArtistPhotos.add(r.key);
-        const pic = await fetchDeezerArtistPhoto(r.name);
-        __pendingArtistPhotos.delete(r.key);
-        if (pic) {
-          artistPhotos[r.key] = pic;
-          updated = true;
-        }
-      }
-      if (updated) {
-        saveLocal();
-        if (currentTab === 'artists') renderArtists();
-      }
-    }
+    async function searchAlbumsAPI() {
+      const q = document.getElementById('api-search-input').value.trim();
+      if (!q) return;
+      const box = document.getElementById('api-search-results');
+      box.innerHTML = '<div class="font-mono text-xs text-inkMuted col-span-2 py-2">Searching...</div>';
+      const [dz, it] = await Promise.all([
+        fetchDeezerAlbums(q),
+        fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=4`)
+          .then(r => r.json())
+          .then(d => (d.results || []).map(x => ({
+            source: 'itunes',
+            id: x.collectionId,
+            title: x.collectionName,
+            artist: x.artistName,
+            year: x.releaseDate ? x.releaseDate.slice(0, 4) : '',
+            trackCount: x.trackCount || 10,
+            cover: x.artworkUrl100 ? x.artworkUrl100.replace('100x100bb', '600x600bb') : ''
+          })))
+          .catch(() => [])
+      ]);
+      const seen = new Set();
+      lastSearchResults = [...dz, ...it].filter(item => {
+        const k = (item.title + '|' + item.artist).toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      }).slice(0, 6);
 
-    // --- Top Countries ---
-    function selectCountry(key) {
-      selectedCountryKey = selectedCountryKey === key ? null : key;
-      renderCountries();
-    }
-
-    function clearSelectedCountry() {
-      selectedCountryKey = null;
-      renderCountries();
-    }
-
-    function renderCountries() {
-      const map = {};
-      albums.filter(a => a.status !== 'watchlist' && (a.country || '').trim()).forEach(a => {
-        const key = normalizeKey(a.country);
-        if (!map[key]) {
-          map[key] = { key, name: a.country.trim(), albums: [], liked: 0, total: 0, scoreSum: 0, scoreCount: 0 };
-        }
-        map[key].albums.push(a);
-        map[key].liked += (a.songs || []).length;
-        map[key].total += Number(a.trackCount) || 10;
-        if (TIER_MAP[a.tier]) {
-          map[key].scoreSum += TIER_MAP[a.tier].score;
-          map[key].scoreCount += 1;
-        }
-      });
-
-      const rows = Object.values(map).map(r => ({
-        ...r,
-        ratio: r.total ? (r.liked / r.total) * 100 : 0,
-        avg: r.scoreCount ? r.scoreSum / r.scoreCount : 0
-      })).sort((a, b) => b.ratio - a.ratio || b.avg - a.avg);
-
-      document.getElementById('countries-empty').classList.toggle('hidden', rows.length > 0);
-      document.getElementById('countries-tbody').innerHTML = rows.map((r, i) => {
-        const code = COUNTRY_CODE_MAP[r.key];
-        const flagBg = (i < 3 && code)
-          ? `style="background-image:linear-gradient(90deg, rgba(18,18,21,0.35), rgba(18,18,21,0.92) 22%), url('https://flagcdn.com/w160/${code}.png');background-repeat:no-repeat;background-position:left center;background-size:120px 100%;"`
-          : '';
-        return `
-          <tr onclick="selectCountry('${escapeHTML(r.key)}')" class="cursor-pointer hover:bg-surfaceHover/60 transition-colors" ${flagBg}>
-            <td class="py-3.5 px-4 font-mono text-xs font-bold text-ink">${i + 1}</td>
-            <td class="py-3.5 px-4 font-semibold text-sm text-ink">${escapeHTML(r.name)}</td>
-            <td class="py-3.5 px-4 text-center font-mono text-xs text-inkMuted">${r.albums.length}</td>
-            <td class="py-3.5 px-4 text-center font-mono text-xs text-inkMuted"><span class="text-ink">${r.liked}</span> / ${r.total}</td>
-            <td class="py-3.5 px-4 font-mono text-xs">
-              <div class="flex items-center gap-3">
-                <span class="w-12 text-ink">${r.ratio.toFixed(1)}%</span>
-                <div class="w-24 h-1 bg-borderSubtle"><div class="h-full bg-zinc-200" style="width:${Math.min(100, r.ratio)}%;"></div></div>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 text-right font-mono text-xs text-ink">${r.avg.toFixed(1)}<span class="text-inkMuted">/10</span></td>
-          </tr>
-        `;
-      }).join('');
-
-      const sec = document.getElementById('country-albums-section');
-      if (selectedCountryKey && map[selectedCountryKey]) {
-        sec.classList.remove('hidden');
-        document.getElementById('country-albums-title').textContent = map[selectedCountryKey].name;
-        document.getElementById('country-albums-grid').innerHTML = map[selectedCountryKey].albums.map(renderAlbumCard).join('');
-      } else {
-        sec.classList.add('hidden');
-      }
-    }
-
-    // --- Journal ---
-    function renderJournal() {
-      const list = document.getElementById('journal-list');
-      const empty = document.getElementById('journal-empty');
-      empty.classList.toggle('hidden', journalPosts.length > 0);
-      list.innerHTML = journalPosts.map(p => `
-        <article onclick="openJournalDetail('${escapeHTML(p.id)}')" class="cursor-pointer p-6 bg-surface border border-borderSubtle hover:border-zinc-500 transition-colors flex flex-col sm:flex-row gap-5">
-          ${p.cover ? `<img src="${escapeHTML(p.cover)}" class="w-full sm:w-40 h-32 object-cover border border-borderSubtle shrink-0" />` : ''}
-          <div class="space-y-2 flex-1 min-w-0">
-            <div class="flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-inkMuted">
-              ${p.tag ? `<span class="px-1.5 py-0.5 border border-borderSubtle">${escapeHTML(p.tag)}</span>` : ''}
-              <span>${escapeHTML(p.date || '')}</span>
-            </div>
-            <h3 class="text-xl font-bold text-ink">${escapeHTML(p.title)}</h3>
-            <p class="font-review text-base text-inkMuted line-clamp-2">${escapeHTML(p.body)}</p>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function openJournalDetail(id) {
-      const p = journalPosts.find(x => x.id === id);
-      if (!p) return;
-      currentJournalId = id;
-
-      document.getElementById('jdetail-title').textContent = p.title;
-      document.getElementById('jdetail-date').textContent = p.date || '';
-      const tagEl = document.getElementById('jdetail-tag');
-      tagEl.textContent = p.tag || '';
-      tagEl.classList.toggle('hidden', !p.tag);
-
-      const coverEl = document.getElementById('jdetail-cover');
-      if (p.cover) {
-        coverEl.src = p.cover;
-        coverEl.classList.remove('hidden');
-      } else {
-        coverEl.classList.add('hidden');
-      }
-
-      // Render paragraphs & inline images (![alt](url) or standalone https://...png/jpg/webp)
-      const lines = String(p.body || '').split('\n');
-      document.getElementById('jdetail-body').innerHTML = lines.map(raw => {
-        const line = raw.trim();
-        if (!line) return '';
-        const mdMatch = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
-        if (mdMatch) {
-          return `<figure class="my-4"><img src="${escapeHTML(mdMatch[2])}" alt="${escapeHTML(mdMatch[1])}" class="w-full border border-borderSubtle bg-surface" />${mdMatch[1] ? `<figcaption class="font-mono text-[11px] text-inkMuted mt-1.5">${escapeHTML(mdMatch[1])}</figcaption>` : ''}</figure>`;
-        }
-        if (/^https?:\/\/\S+\.(png|jpe?g|webp|gif)(\?\S*)?$/i.test(line)) {
-          return `<img src="${escapeHTML(line)}" class="w-full border border-borderSubtle bg-surface my-4" />`;
-        }
-        return `<p>${escapeHTML(line)}</p>`;
-      }).join('');
-
-      const views = ['home', 'library', 'watchlist', 'tierlist', 'artists', 'countries', 'journal', 'journal-detail', 'contact', 'detail'];
-      views.forEach(v => document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== 'journal-detail'));
-      currentTab = 'journal-detail';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openJournalModal(post = null) {
-      if (!isAdmin && supabaseClient) {
-        showToast('Sign in as Admin to publish posts');
-        openAuthModal();
+      if (!lastSearchResults.length) {
+        box.innerHTML = '<div class="font-mono text-xs text-inkMuted col-span-2 py-2">No results found.</div>';
         return;
       }
-      document.getElementById('journal-id').value = post ? post.id : '';
-      document.getElementById('journal-title').value = post ? post.title : '';
-      document.getElementById('journal-tag').value = post ? (post.tag || '') : '';
-      document.getElementById('journal-cover').value = post ? (post.cover || '') : '';
-      document.getElementById('journal-body').value = post ? (post.body || '') : '';
-      document.getElementById('journal-modal-title').textContent = post ? 'Edit Journal Post' : 'New Journal Post';
-      document.getElementById('modal-journal').classList.remove('hidden');
-    }
-
-    function editCurrentJournal() {
-      const p = journalPosts.find(x => x.id === currentJournalId);
-      if (p) openJournalModal(p);
-    }
-
-    function deleteCurrentJournal() {
-      if (!currentJournalId) return;
-      journalPosts = journalPosts.filter(x => x.id !== currentJournalId);
-      currentJournalId = null;
-      pushToSupabase();
-      switchTab('journal');
-      showToast('Post deleted');
-    }
-
-    function handleJournalSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('journal-id').value;
-      const entry = {
-        id: id || `j-${Date.now()}`,
-        title: document.getElementById('journal-title').value.trim(),
-        tag: document.getElementById('journal-tag').value.trim(),
-        cover: document.getElementById('journal-cover').value.trim(),
-        body: document.getElementById('journal-body').value,
-        date: new Date().toISOString().slice(0, 10)
-      };
-      if (id) {
-        const idx = journalPosts.findIndex(x => x.id === id);
-        if (idx >= 0) journalPosts[idx] = { ...journalPosts[idx], ...entry, date: journalPosts[idx].date };
-      } else {
-        journalPosts.unshift(entry);
-      }
-      closeModal('modal-journal');
-      pushToSupabase();
-      renderCurrentView();
-      showToast('Journal post saved');
-    }
-
-    // --- Contact & Inbox ---
-    function setSubmissionType(type) {
-      submissionType = type;
-      document.getElementById('sub-type-rec').className = `flex-1 py-2 border border-borderSubtle font-semibold transition-colors ${type === 'rec' ? 'bg-ink text-[#0c0c0e]' : 'bg-bg text-inkMuted'}`;
-      document.getElementById('sub-type-msg').className = `flex-1 py-2 border border-borderSubtle font-semibold transition-colors ${type === 'msg' ? 'bg-ink text-[#0c0c0e]' : 'bg-bg text-inkMuted'}`;
-      document.getElementById('sub-album-field').classList.toggle('hidden', type !== 'rec');
-    }
-
-    function toggleAnonFields() {
-      const anon = document.getElementById('sub-anon').checked;
-      document.getElementById('sub-identity-fields').classList.toggle('hidden', anon);
-    }
-
-    async function handleSubmissionSubmit(e) {
-      e.preventDefault();
-      const anonymous = document.getElementById('sub-anon').checked;
-      const entry = {
-        id: `sub-${Date.now()}`,
-        type: submissionType,
-        anonymous,
-        name: anonymous ? 'Anonymous' : (document.getElementById('sub-name').value.trim() || 'Anonymous'),
-        contact: anonymous ? '' : document.getElementById('sub-contact').value.trim(),
-        album: submissionType === 'rec' ? document.getElementById('sub-album').value.trim() : '',
-        message: document.getElementById('sub-message').value.trim(),
-        date: new Date().toISOString().slice(0, 10)
-      };
-
-      if (supabaseClient) {
-        await supabaseClient.from('submissions').insert(entry);
-      }
-      submissions.unshift(entry);
-      saveLocal();
-      e.target.reset();
-      toggleAnonFields();
-      renderContact();
-      showToast('Submission sent');
-    }
-
-    async function deleteSubmission(id) {
-      if (supabaseClient && isAdmin) {
-        await supabaseClient.from('submissions').delete().eq('id', id);
-      }
-      submissions = submissions.filter(x => x.id !== id);
-      saveLocal();
-      renderContact();
-    }
-
-    function renderContact() {
-      const list = document.getElementById('inbox-list');
-      const empty = document.getElementById('inbox-empty');
-      document.getElementById('inbox-count').textContent = `${submissions.length} items`;
-      empty.classList.toggle('hidden', submissions.length > 0);
-      list.innerHTML = submissions.map(s => `
-        <div class="p-4 bg-surface border border-borderSubtle space-y-2">
-          <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-inkMuted">
-            <span>${s.type === 'rec' ? 'Album Rec' : 'Message'} · ${escapeHTML(s.name || 'Anonymous')}${s.contact ? ` (${escapeHTML(s.contact)})` : ''}</span>
-            <div class="flex items-center gap-2">
-              <span>${escapeHTML(s.date || '')}</span>
-              ${isAdmin ? `<button onclick="deleteSubmission('${escapeHTML(s.id)}')" class="hover:text-red-400">Delete</button>` : ''}
-            </div>
+      box.innerHTML = lastSearchResults.map((r, i) => `
+        <button type="button" onclick="pickSearchResult(${i})" class="flex items-center gap-2.5 p-2 border border-border rounded bg-bg hover:bg-surfaceHover text-left transition">
+          <img src="${escapeHTML(r.cover)}" class="w-10 h-10 object-cover rounded shrink-0 bg-surface" />
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate">${escapeHTML(r.title)}</div>
+            <div class="font-mono text-[10px] text-inkMuted truncate">${escapeHTML(r.artist)} ${r.year ? '· ' + r.year : ''}</div>
           </div>
-          ${s.album ? `<p class="text-sm font-semibold text-ink">${escapeHTML(s.album)}</p>` : ''}
-          <p class="font-review text-sm text-ink/90 whitespace-pre-line">${escapeHTML(s.message)}</p>
-        </div>
+        </button>
       `).join('');
     }
 
-    // --- Detail View ---
-    function openDetail(id) {
-      const a = albums.find(x => x.id === id);
-      if (!a) return;
-      currentDetailId = id;
+    async function pickSearchResult(idx) {
+      const r = lastSearchResults[idx];
+      if (!r) return;
+      document.getElementById('form-title').value = r.title;
+      document.getElementById('form-artist').value = r.artist;
+      if (r.year) document.getElementById('form-year').value = r.year;
+      document.getElementById('form-tracks').value = r.trackCount || 10;
+      document.getElementById('form-cover').value = r.cover || '';
+      document.getElementById('api-search-results').innerHTML = '';
 
-      document.getElementById('detail-cover').src = a.cover || getCoverPlaceholder(a.title);
-      document.getElementById('detail-title').textContent = a.title;
-      document.getElementById('detail-meta').textContent = `${a.artist}${a.year ? ` · ${a.year}` : ''}`;
-      const likedCount = (a.songs || []).length;
-      const total = Number(a.trackCount) || 10;
-      document.getElementById('detail-stats').textContent = `${likedCount} / ${total} liked tracks`;
-
-      const tier = TIER_MAP[a.tier];
-      const badge = document.getElementById('detail-tier-badge');
-      if (a.status !== 'watchlist' && tier) {
-        badge.textContent = tier.id;
-        badge.style.color = tier.color;
-        badge.style.borderColor = tier.border;
-        badge.classList.remove('hidden');
+      // Auto-fetch tracklist
+      let tracks = [];
+      if (r.source === 'deezer') {
+        const d = await jsonp(`https://api.deezer.com/album/${r.id}`);
+        if (d?.release_date && !r.year) document.getElementById('form-year').value = d.release_date.slice(0, 4);
+        if (d?.tracks?.data) tracks = d.tracks.data.map(t => ({ title: t.title, note: '' }));
       } else {
-        badge.textContent = 'Watchlist';
-        badge.classList.remove('hidden');
+        try {
+          const res = await fetch(`https://itunes.apple.com/lookup?id=${r.id}&entity=song`);
+          const d = await res.json();
+          tracks = (d.results || []).filter(x => x.wrapperType === 'track').map(t => ({ title: t.trackName, note: '' }));
+        } catch (e) {}
       }
-
-      const cBadge = document.getElementById('detail-country-badge');
-      cBadge.textContent = a.country || '';
-      cBadge.classList.toggle('hidden', !a.country);
-
-      const favBtn = document.getElementById('detail-fav-btn');
-      favBtn.textContent = a.favorite ? '★ Favorited' : '☆ Favorite';
-
-      const listens = getAlbumListens(a);
-      document.getElementById('detail-listens-history').innerHTML = listens.map(d =>
-        `<span class="px-2 py-0.5 font-mono text-[10px] border border-borderSubtle text-inkMuted">${escapeHTML(d)}</span>`
-      ).join('');
-
-      const songs = (a.songs || []).map(normalizeSong);
-      document.getElementById('detail-songs-section').classList.toggle('hidden', songs.length === 0);
-      document.getElementById('detail-songs-list').innerHTML = songs.map(s => `
-        <div class="p-3 bg-surface border border-borderSubtle">
-          <p class="text-sm font-medium text-ink">${escapeHTML(s.title)}</p>
-          ${s.note ? `<p class="font-review text-sm text-inkMuted mt-1">${escapeHTML(s.note)}</p>` : ''}
-        </div>
-      `).join('');
-
-      document.getElementById('detail-review-text').textContent = a.review || 'No written review yet.';
-
-      const views = ['home', 'library', 'watchlist', 'tierlist', 'artists', 'countries', 'journal', 'journal-detail', 'contact', 'detail'];
-      views.forEach(v => document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== 'detail'));
-      currentTab = 'detail';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function toggleFavoriteFromDetail() {
-      const a = albums.find(x => x.id === currentDetailId);
-      if (!a) return;
-      a.favorite = !a.favorite;
-      pushToSupabase();
-      openDetail(a.id);
-    }
-
-    function openRelistenPrompt() {
-      document.getElementById('relisten-date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('modal-relisten').classList.remove('hidden');
-    }
-
-    function handleRelistenSubmit(e) {
-      e.preventDefault();
-      const a = albums.find(x => x.id === currentDetailId);
-      if (!a) return;
-      const d = document.getElementById('relisten-date').value;
-      if (d) {
-        a.listens = [...getAlbumListens(a), d];
-        pushToSupabase();
-        openDetail(a.id);
+      if (tracks.length) {
+        formSongs = tracks;
+        document.getElementById('form-tracks').value = tracks.length;
+        renderFormSongs();
+        showToast(`Loaded ${tracks.length} tracks`);
       }
-      closeModal('modal-relisten');
-    }
-
-    function openEditFromDetail() {
-      const a = albums.find(x => x.id === currentDetailId);
-      if (a) openAddModal(a.status, a);
-    }
-
-    function deleteFromDetail() {
-      if (!currentDetailId) return;
-      albums = albums.filter(x => x.id !== currentDetailId);
-      currentDetailId = null;
-      pushToSupabase();
-      switchTab('library');
-      showToast('Album deleted');
-    }
-
-    // --- Add / Edit Album Modal ---
-    function openAddModal(defaultStatus = 'listened', album = null) {
-      document.getElementById('form-id').value = album ? album.id : '';
-      document.getElementById('form-title').value = album ? album.title : '';
-      document.getElementById('form-artist').value = album ? album.artist : '';
-      document.getElementById('form-year').value = album ? (album.year || '') : '';
-      document.getElementById('form-track-count').value = album ? (album.trackCount || 10) : 10;
-      document.getElementById('form-country').value = album ? (album.country || '') : '';
-      document.getElementById('form-date').value = '';
-      document.getElementById('form-cover').value = album ? (album.cover || '') : '';
-      document.getElementById('form-review').value = album ? (album.review || '') : '';
-      document.getElementById('itunes-results').classList.add('hidden');
-      document.getElementById('modal-album-title').textContent = album ? 'Edit Album' : 'Add Album';
-
-      formSongs = album ? (album.songs || []).map(normalizeSong) : [];
-      formTier = album ? (album.tier || 'A') : 'A';
-      setFormStatus(album ? (album.status || 'listened') : defaultStatus);
-      renderFormTierButtons();
-      renderFormSongs();
-      document.getElementById('modal-album').classList.remove('hidden');
-    }
-
-    function setFormStatus(status) {
-      formStatus = status;
-      document.getElementById('status-btn-listened').className = `flex-1 py-2 border border-borderSubtle transition-colors ${status === 'listened' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-bg text-inkMuted'}`;
-      document.getElementById('status-btn-watchlist').className = `flex-1 py-2 border border-borderSubtle transition-colors ${status === 'watchlist' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-bg text-inkMuted'}`;
-      document.getElementById('form-tier-wrap').classList.toggle('hidden', status === 'watchlist');
-      document.getElementById('form-songs-wrap').classList.toggle('hidden', status === 'watchlist');
-      document.getElementById('form-review-wrap').classList.toggle('hidden', status === 'watchlist');
-    }
-
-    function renderFormTierButtons() {
-      document.getElementById('form-tier-buttons').innerHTML = TIERS.map(t => {
-        const active = formTier === t.id;
-        return `<button type="button" onclick="formTier='${t.id}';renderFormTierButtons();" class="px-3 py-1.5 text-xs font-bold border transition-colors" style="${active ? `color:${t.color};background:${t.bg};border-color:${t.border};` : 'color:#9898a0;border-color:#2a2a30;'}">${t.id}</button>`;
-      }).join('');
-    }
-
-    function addSongToForm() {
-      const t = document.getElementById('song-title-input').value.trim();
-      const n = document.getElementById('song-note-input').value.trim();
-      if (!t) return;
-      formSongs.push({ title: t, note: n });
-      document.getElementById('song-title-input').value = '';
-      document.getElementById('song-note-input').value = '';
-      renderFormSongs();
-    }
-
-    function removeFormSong(idx) {
-      formSongs.splice(idx, 1);
-      renderFormSongs();
-    }
-
-    function renderFormSongs() {
-      document.getElementById('form-songs-list').innerHTML = formSongs.map((s, i) => `
-        <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-bg border border-borderSubtle text-xs">
-          <div class="min-w-0 truncate">
-            <span class="text-ink">${escapeHTML(s.title)}</span>
-            ${s.note ? `<span class="text-inkMuted ml-2 font-review">${escapeHTML(s.note)}</span>` : ''}
-          </div>
-          <button type="button" onclick="removeFormSong(${i})" class="text-inkMuted hover:text-red-400">✕</button>
-        </div>
-      `).join('');
-    }
-
-    function handleAlbumSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('form-id').value;
-      const dateInput = document.getElementById('form-date').value;
-      const existing = id ? albums.find(x => x.id === id) : null;
-
-      const entry = {
-        id: id || `alb-${Date.now()}`,
-        title: document.getElementById('form-title').value.trim(),
-        artist: document.getElementById('form-artist').value.trim(),
-        year: parseInt(document.getElementById('form-year').value, 10) || '',
-        trackCount: parseInt(document.getElementById('form-track-count').value, 10) || 10,
-        country: document.getElementById('form-country').value.trim(),
-        cover: document.getElementById('form-cover').value.trim(),
-        status: formStatus,
-        tier: formStatus === 'listened' ? formTier : null,
-        songs: formStatus === 'listened' ? formSongs : [],
-        review: formStatus === 'listened' ? document.getElementById('form-review').value : '',
-        favorite: existing ? existing.favorite : false,
-        listens: existing ? [...getAlbumListens(existing)] : []
-      };
-      if (dateInput && !entry.listens.includes(dateInput)) {
-        entry.listens.push(dateInput);
-      }
-
-      if (existing) {
-        const idx = albums.findIndex(x => x.id === id);
-        albums[idx] = entry;
-      } else {
-        albums.unshift(entry);
-      }
-
-      closeModal('modal-album');
-      pushToSupabase();
-      renderCurrentView();
-      showToast('Album saved');
-    }
-
-    // --- Modals ---
-    function closeModal(id) {
-      document.getElementById(id)?.classList.add('hidden');
-    }
-
-    function handleBackdropClick(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
-    // --- iTunes Search & Missing Cover Fetcher ---
-    async function searchITunes() {
-      const q = document.getElementById('itunes-query').value.trim();
-      if (!q) return;
-      const resWrap = document.getElementById('itunes-results');
-      resWrap.classList.remove('hidden');
-      resWrap.innerHTML = `<p class="text-xs text-inkMuted col-span-2">Searching...</p>`;
-      try {
-        const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=6`);
-        const data = await r.json();
-        const items = data?.results || [];
-        if (!items.length) {
-          resWrap.innerHTML = `<p class="text-xs text-inkMuted col-span-2">No results found.</p>`;
-          return;
-        }
-        resWrap.innerHTML = items.map(it => {
-          const art = (it.artworkUrl100 || '').replace('100x100bb', '600x600bb');
-          const yr = (it.releaseDate || '').slice(0, 4);
-          const payload = encodeURIComponent(JSON.stringify({
-            title: it.collectionName || '',
-            artist: it.artistName || '',
-            year: yr,
-            trackCount: it.trackCount || 10,
-            cover: art
-          }));
-          return `
-            <button type="button" onclick="pickITunes('${payload}')" class="flex items-center gap-2.5 p-2 bg-surface hover:bg-surfaceHover border border-borderSubtle text-left transition-colors">
-              <img src="${escapeHTML(it.artworkUrl100 || '')}" class="w-10 h-10 object-cover border border-borderSubtle shrink-0" />
-              <div class="min-w-0">
-                <p class="text-xs font-semibold text-ink truncate">${escapeHTML(it.collectionName || '')}</p>
-                <p class="text-[11px] text-inkMuted truncate">${escapeHTML(it.artistName || '')}${yr ? ` · ${escapeHTML(yr)}` : ''}</p>
-              </div>
-            </button>
-          `;
-        }).join('');
-      } catch (e) {
-        resWrap.innerHTML = `<p class="text-xs text-red-400 col-span-2">Search failed.</p>`;
-      }
-    }
-
-    function pickITunes(encoded) {
-      try {
-        const it = JSON.parse(decodeURIComponent(encoded));
-        document.getElementById('form-title').value = it.title || '';
-        document.getElementById('form-artist').value = it.artist || '';
-        document.getElementById('form-year').value = it.year || '';
-        document.getElementById('form-track-count').value = it.trackCount || 10;
-        document.getElementById('form-cover').value = it.cover || '';
-        document.getElementById('itunes-results').classList.add('hidden');
-        showToast('Album info filled');
-      } catch (e) {}
-    }
-
-    async function fetchDeezerAlbumCover(title, artist) {
-      return new Promise(resolve => {
-        const cbName = `__dz_cb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-        const script = document.createElement('script');
-        const cleanup = () => {
-          delete window[cbName];
-          script.remove();
-        };
-        const timer = setTimeout(() => { cleanup(); resolve(''); }, 4000);
-        window[cbName] = (data) => {
-          clearTimeout(timer);
-          const art = data?.data?.[0]?.cover_xl || data?.data?.[0]?.cover_big || '';
-          cleanup();
-          resolve(art);
-        };
-        script.src = `https://api.deezer.com/search/album?q=${encodeURIComponent(`${artist} ${title}`)}&limit=1&output=jsonp&callback=${cbName}`;
-        script.onerror = () => { clearTimeout(timer); cleanup(); resolve(''); };
-        document.body.appendChild(script);
-      });
     }
 
     async function refreshMissingCovers() {
       let updated = 0;
       for (const a of albums) {
         if (a.cover) continue;
-        let coverUrl = '';
-        try {
-          const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(`${a.title} ${a.artist}`)}&entity=album&limit=1`);
-          const d = await r.json();
-          const art = d?.results?.[0]?.artworkUrl100;
-          if (art) coverUrl = art.replace('100x100bb', '600x600bb');
-        } catch (e) {}
-
-        if (!coverUrl) {
-          coverUrl = await fetchDeezerAlbumCover(a.title, a.artist);
-        }
-
-        if (coverUrl) {
-          a.cover = coverUrl;
-          updated++;
-        }
+        const q = `${a.title} ${a.artist}`;
+        const dz = await fetchDeezerAlbums(q);
+        if (dz[0]?.cover) { a.cover = dz[0].cover; updated++; }
       }
       if (updated) {
         saveLocal();
-        renderCurrentView();
-        showToast(`Fetched ${updated} album cover(s)`);
+        if (isAdmin) pushToSupabase();
+        renderAll();
+        showToast(`Updated ${updated} cover(s)`);
       }
     }
 
-    // --- Boot ---
-    document.addEventListener('DOMContentLoaded', async () => {
-      loadLocal();
-      updateAuthUI();
-      switchTab('home');
+    async function ensureTopArtistPhotos(top3) {
+      let changed = false;
+      for (const r of top3) {
+        if (artistPhotos[r.key]) continue;
+        const url = await fetchDeezerArtistPhoto(r.name);
+        if (url) { artistPhotos[r.key] = url; changed = true; }
+      }
+      if (changed) {
+        saveLocal();
+        if (isAdmin) pushToSupabase();
+        renderArtists();
+      }
+    }
 
+    // --- RENDERING ---
+    function renderAlbumCard(a) {
+      const t = TIER_MAP[a.tier] || TIER_MAP.NR;
+      const cover = a.cover || 'https://placehold.co/400x400/141418/52525b?text=NO+COVER';
+      return `
+        <button onclick="openDetail('${a.id}')" class="group text-left bg-surface border border-border rounded overflow-hidden hover:border-zinc-500 transition flex flex-col">
+          <div class="relative aspect-square w-full bg-bg overflow-hidden">
+            <img src="${escapeHTML(cover)}" alt="${escapeHTML(a.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${a.status === 'listened' ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded font-mono text-[10px] font-bold" style="background:${t.bg};color:${t.color};border:1px solid ${t.border}">${t.id}</span>` : ''}
+          </div>
+          <div class="p-3">
+            <div class="text-xs font-semibold truncate">${escapeHTML(a.title)}</div>
+            <div class="font-mono text-[10px] text-inkMuted truncate mt-0.5">${escapeHTML(a.artist)}${a.year ? ' · ' + a.year : ''}</div>
+          </div>
+        </button>`;
+    }
+
+    function renderAll() {
+      const listened = albums.filter(a => a.status === 'listened');
+      const watchlist = albums.filter(a => a.status === 'watchlist');
+      document.getElementById('nav-count-albums').textContent = listened.length;
+      document.getElementById('nav-count-watchlist').textContent = watchlist.length;
+      renderHome();
+      renderAlbums();
+      renderWatchlist();
+      renderTiers();
+      renderArtists();
+      renderCountries();
+      renderJournal();
+      renderInbox();
+    }
+
+    function renderHome() {
+      const listened = albums.filter(a => a.status === 'listened');
+      const year2026 = listened.filter(a => getAlbumListens(a).some(d => d.startsWith('2026'))).length;
+      document.getElementById('stat-year-count').textContent = year2026;
+      document.getElementById('stat-total-count').textContent = listened.length;
+
+      const favs = listened.filter(a => a.favorite).slice(0, 4);
+      document.getElementById('home-favorites-grid').innerHTML = favs.map(renderAlbumCard).join('');
+      document.getElementById('home-favorites-empty').classList.toggle('hidden', favs.length > 0 || !isAdmin);
+
+      const recents = listened
+        .map(a => { const ds = getAlbumListens(a).slice().sort().reverse(); return ds.length ? { a, d: ds[0] } : null; })
+        .filter(Boolean).sort((x, y) => y.d.localeCompare(x.d)).slice(0, 4).map(x => x.a);
+      document.getElementById('home-recents-grid').innerHTML = recents.map(renderAlbumCard).join('');
+      document.getElementById('home-recents-empty').classList.toggle('hidden', recents.length > 0 || !isAdmin);
+
+      const reviews = listened.filter(a => a.review && a.review.trim()).slice(0, 4);
+      document.getElementById('home-reviews-grid').innerHTML = reviews.map(a => {
+        const t = TIER_MAP[a.tier] || TIER_MAP.NR;
+        return `
+        <button onclick="openDetail('${a.id}')" class="text-left flex gap-3 p-3 bg-surface border border-border rounded hover:border-zinc-500 transition">
+          <img src="${escapeHTML(a.cover || 'https://placehold.co/120x120/141418/52525b?text=—')}" class="w-14 h-14 object-cover rounded shrink-0 bg-bg" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold truncate">${escapeHTML(a.title)}</div>
+              <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0" style="background:${t.bg};color:${t.color};border:1px solid ${t.border}">${t.id}</span>
+            </div>
+            <div class="font-mono text-[10px] text-inkMuted">${escapeHTML(a.artist)}</div>
+            <p class="text-xs text-zinc-400 line-clamp-2 mt-1">${escapeHTML(a.review)}</p>
+          </div>
+        </button>`;
+      }).join('');
+
+      renderMiniCharts(listened);
+
+      const latestJ = journalPosts.slice(0, 2);
+      document.getElementById('home-journal-grid').innerHTML = latestJ.map(renderJournalCard).join('');
+      document.getElementById('home-journal-empty').classList.toggle('hidden', latestJ.length > 0 || !isAdmin);
+    }
+
+    function renderMiniCharts(listened) {
+      const ordered = [...TIERS].filter(t => t.id !== 'NR').reverse();
+      const maxR = Math.max(1, ...ordered.map(t => listened.filter(a => a.tier === t.id).length));
+      document.getElementById('chart-rating-info').textContent = `${listened.length}`;
+      document.getElementById('chart-ratings').innerHTML = ordered.map(t => {
+        const c = listened.filter(a => a.tier === t.id).length;
+        const h = c ? Math.max(14, Math.round((c / maxR) * 100)) : 4;
+        const label = `${t.id} · ${c} album${c === 1 ? '' : 's'}`;
+        return `<div title="${label}" onclick="document.getElementById('chart-rating-info').textContent='${label}'" onmouseenter="document.getElementById('chart-rating-info').textContent='${label}'" onmouseleave="document.getElementById('chart-rating-info').textContent='${listened.length}'" class="flex-1 rounded-t cursor-pointer transition-opacity hover:opacity-100" style="height:${h}%;background:${c ? t.color : '#27272e'};opacity:${c ? 0.85 : 0.4}"></div>`;
+      }).join('');
+
+      const decMap = {};
+      listened.forEach(a => {
+        const y = parseInt(a.year, 10);
+        if (!y) return;
+        const d = `${Math.floor(y / 10) * 10}s`;
+        decMap[d] = (decMap[d] || 0) + 1;
+      });
+      const decKeys = Object.keys(decMap).sort();
+      const maxD = Math.max(1, ...Object.values(decMap));
+      document.getElementById('chart-decade-info').textContent = `${listened.length}`;
+      document.getElementById('chart-decades').innerHTML = decKeys.map(k => {
+        const c = decMap[k];
+        const h = Math.max(14, Math.round((c / maxD) * 100));
+        const label = `${k} · ${c} album${c === 1 ? '' : 's'}`;
+        return `<div title="${label}" onclick="document.getElementById('chart-decade-info').textContent='${label}'" onmouseenter="document.getElementById('chart-decade-info').textContent='${label}'" onmouseleave="document.getElementById('chart-decade-info').textContent='${listened.length}'" class="flex-1 bg-zinc-400/80 hover:bg-zinc-200 rounded-t cursor-pointer transition" style="height:${h}%"></div>`;
+      }).join('');
+      document.getElementById('chart-decades-labels').innerHTML = decKeys.length
+        ? `<span>${decKeys[0]}</span><span>${decKeys[decKeys.length - 1]}</span>` : '';
+    }
+
+    function renderAlbums() {
+      const q = (document.getElementById('search-albums').value || '').toLowerCase();
+      const list = albums.filter(a => a.status === 'listened' && (
+        a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || (a.country || '').toLowerCase().includes(q)
+      ));
+      document.getElementById('albums-grid').innerHTML = list.map(renderAlbumCard).join('');
+    }
+    function renderWatchlist() {
+      document.getElementById('watchlist-grid').innerHTML = albums.filter(a => a.status === 'watchlist').map(renderAlbumCard).join('');
+    }
+    function renderTiers() {
+      const listened = albums.filter(a => a.status === 'listened');
+      document.getElementById('tiers-container').innerHTML = TIERS.map(t => {
+        const items = listened.filter(a => (a.tier || 'NR') === t.id);
+        return `
+        <div class="flex bg-surface border border-border rounded overflow-hidden min-h-[76px]">
+          <div class="w-16 sm:w-20 flex items-center justify-center font-mono font-bold text-lg shrink-0" style="background:${t.bg};color:${t.color};border-right:1px solid ${t.border}">${t.id}</div>
+          <div class="flex flex-wrap gap-2 p-2 items-center">
+            ${items.map(a => `<button onclick="openDetail('${a.id}')" title="${escapeHTML(a.title)} — ${escapeHTML(a.artist)}" class="w-14 h-14 rounded overflow-hidden border border-border hover:border-white transition shrink-0"><img src="${escapeHTML(a.cover || 'https://placehold.co/100x100/141418/52525b?text=—')}" class="w-full h-full object-cover" /></button>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function setArtistSort(mode) {
+      artistSort = mode;
+      document.getElementById('sort-artist-ratio').className = mode === 'ratio' ? 'px-3 py-1.5 font-mono text-[11px] bg-ink text-bg font-bold' : 'px-3 py-1.5 font-mono text-[11px] text-inkMuted hover:text-ink';
+      document.getElementById('sort-artist-tier').className = mode === 'tier' ? 'px-3 py-1.5 font-mono text-[11px] bg-ink text-bg font-bold' : 'px-3 py-1.5 font-mono text-[11px] text-inkMuted hover:text-ink';
+      renderArtists();
+    }
+
+    function renderArtists() {
+      const map = {};
+      albums.filter(a => a.status === 'listened').forEach(a => {
+        const key = a.artist.trim().toLowerCase();
+        if (!map[key]) map[key] = { key, name: a.artist, count: 0, liked: 0, total: 0, scoreSum: 0, scoreCount: 0, albums: [] };
+        map[key].count++;
+        map[key].liked += (a.likedSongs || []).length;
+        map[key].total += parseInt(a.trackCount, 10) || 10;
+        const t = TIER_MAP[a.tier];
+        if (t && t.score !== null) { map[key].scoreSum += t.score; map[key].scoreCount++; }
+        map[key].albums.push(a);
+      });
+      const rows = Object.values(map).map(r => ({
+        ...r,
+        ratio: r.total ? (r.liked / r.total) * 100 : 0,
+        tierAvg: r.scoreCount ? r.scoreSum / r.scoreCount : 0
+      })).sort((a, b) => artistSort === 'tier' ? (b.tierAvg - a.tierAvg || b.ratio - a.ratio) : (b.ratio - a.ratio || b.tierAvg - a.tierAvg)).slice(0, 100);
+
+      ensureTopArtistPhotos(rows.slice(0, 3));
+
+      document.getElementById('artists-tbody').innerHTML = rows.map((r, i) => {
+        const photo = i < 3 ? artistPhotos[r.key] : '';
+        const bg = photo ? `style="background-image:linear-gradient(to right, rgba(20,20,24,0.92), rgba(20,20,24,0.70), rgba(20,20,24,0.92)), url('${photo}'); background-size:cover; background-position:center 25%;"` : '';
+        return `
+        <tr onclick="openArtistDrawer('${escapeHTML(r.key)}')" class="cursor-pointer hover:bg-surfaceHover transition" ${bg}>
+          <td class="py-3.5 px-4 font-mono text-xs text-inkMuted">${i + 1}</td>
+          <td class="py-3.5 px-4 font-semibold">${escapeHTML(r.name)}</td>
+          <td class="py-3.5 px-4 text-center font-mono text-xs text-inkMuted">${r.count}</td>
+          <td class="py-3.5 px-4 text-center font-mono text-xs">${r.liked} <span class="text-inkMuted">/ ${r.total}</span></td>
+          <td class="py-3.5 px-4 font-mono text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-12">${r.ratio.toFixed(1)}%</span>
+              <div class="w-20 h-1 bg-zinc-800 overflow-hidden"><div class="h-full bg-zinc-200" style="width:${Math.min(100, r.ratio)}%"></div></div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 text-right font-mono text-xs font-bold">${r.scoreCount ? r.tierAvg.toFixed(1) : '—'}<span class="text-inkMuted font-normal">/10</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openArtistDrawer(key) {
+      const list = albums.filter(a => a.status === 'listened' && a.artist.trim().toLowerCase() === key);
+      if (!list.length) return;
+      document.getElementById('artist-drawer-title').textContent = `Albums by ${list[0].artist}`;
+      document.getElementById('artist-drawer-grid').innerHTML = list.map(renderAlbumCard).join('');
+      document.getElementById('artist-drawer').classList.remove('hidden');
+    }
+
+    function renderCountries() {
+      const map = {};
+      albums.filter(a => a.status === 'listened').forEach(a => {
+        const name = (a.country || 'International').trim() || 'International';
+        const key = name.toLowerCase();
+        if (!map[key]) map[key] = { name, count: 0, liked: 0, total: 0, scoreSum: 0, scoreCount: 0 };
+        map[key].count++;
+        map[key].liked += (a.likedSongs || []).length;
+        map[key].total += parseInt(a.trackCount, 10) || 10;
+        const t = TIER_MAP[a.tier];
+        if (t && t.score !== null) { map[key].scoreSum += t.score; map[key].scoreCount++; }
+      });
+      const rows = Object.values(map).map(r => ({
+        ...r,
+        ratio: r.total ? (r.liked / r.total) * 100 : 0,
+        tierAvg: r.scoreCount ? r.scoreSum / r.scoreCount : 0
+      })).sort((a, b) => b.ratio - a.ratio);
+
+      document.getElementById('countries-tbody').innerHTML = rows.map((r, i) => {
+        const code = countryCode(r.name);
+        const flagImg = code
+          ? `<img src="https://flagcdn.com/w80/${code}.png" alt="${escapeHTML(r.name)}" class="w-8 h-5 object-cover rounded-sm opacity-45 shrink-0 border border-white/10" />`
+          : '';
+        return `
+        <tr class="hover:bg-surfaceHover transition">
+          <td class="py-3.5 px-4 font-mono text-xs text-inkMuted">${i + 1}</td>
+          <td class="py-3.5 px-4 font-semibold">
+            <div class="flex items-center gap-2.5">${flagImg}<span>${escapeHTML(r.name)}</span></div>
+          </td>
+          <td class="py-3.5 px-4 text-center font-mono text-xs text-inkMuted">${r.count}</td>
+          <td class="py-3.5 px-4 text-center font-mono text-xs">${r.liked} <span class="text-inkMuted">/ ${r.total}</span></td>
+          <td class="py-3.5 px-4 font-mono text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-12">${r.ratio.toFixed(1)}%</span>
+              <div class="w-20 h-1 bg-zinc-800 overflow-hidden"><div class="h-full bg-zinc-200" style="width:${Math.min(100, r.ratio)}%"></div></div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 text-right font-mono text-xs font-bold">${r.scoreCount ? r.tierAvg.toFixed(1) : '—'}<span class="text-inkMuted font-normal">/10</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    // --- JOURNAL ---
+    function getLikedJournalIds() {
+      try { return JSON.parse(localStorage.getItem('arsiblancas_liked_journal') || '[]'); } catch (e) { return []; }
+    }
+    function toggleJournalLike(id) {
+      const p = journalPosts.find(x => x.id === id);
+      if (!p) return;
+      const liked = getLikedJournalIds();
+      const idx = liked.indexOf(id);
+      if (idx >= 0) { liked.splice(idx, 1); p.likes = Math.max(0, (p.likes || 0) - 1); }
+      else { liked.push(id); p.likes = (p.likes || 0) + 1; }
+      try { localStorage.setItem('arsiblancas_liked_journal', JSON.stringify(liked)); } catch (e) {}
+      saveLocal();
+      if (isAdmin) pushToSupabase();
+      if (currentTab === 'journal-detail' && currentJournalId === id) {
+        document.getElementById('jdetail-like-icon').textContent = liked.includes(id) ? '♥' : '♡';
+        document.getElementById('jdetail-like-count').textContent = (p.likes || 0) > 0 ? p.likes : '';
+      }
+      renderJournal();
+      renderHome();
+    }
+    function renderJournalCard(p) {
+      const liked = getLikedJournalIds().includes(p.id);
+      const likes = p.likes || 0;
+      return `
+      <div onclick="openJournalDetail('${p.id}')" class="cursor-pointer bg-surface border border-border rounded overflow-hidden hover:border-zinc-500 transition flex flex-col">
+        ${p.cover ? `<img src="${escapeHTML(p.cover)}" class="w-full h-40 object-cover border-b border-border" />` : ''}
+        <div class="p-4 flex-1 flex flex-col gap-2">
+          <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+            <span>${escapeHTML(p.tag || 'Thought')}</span>
+            <span>${escapeHTML(p.date || '')}</span>
+          </div>
+          <h3 class="font-bold text-base leading-snug">${escapeHTML(p.title)}</h3>
+          <p class="text-xs text-zinc-400 line-clamp-3 flex-1">${escapeHTML(p.body)}</p>
+          <div class="pt-2 flex items-center justify-between font-mono text-[11px] text-inkMuted">
+            <button type="button" onclick="event.stopPropagation(); toggleJournalLike('${p.id}')" class="hover:text-ink transition">${liked ? '♥' : '♡'}${likes > 0 ? ' ' + likes : ''}</button>
+            ${isAdmin ? `<span>${p.views || 0} views</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }
+    function renderJournal() {
+      document.getElementById('journal-list').innerHTML = journalPosts.map(renderJournalCard).join('');
+    }
+    function formatJournalBody(text) {
+      return escapeHTML(text).split(/\n\n+/).map(para => {
+        const img = para.trim().match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
+        if (img) return `<figure class="my-4"><img src="${img[2]}" alt="${img[1]}" class="w-full rounded border border-border" />${img[1] ? `<figcaption class="font-mono text-[10px] text-inkMuted mt-1.5">${img[1]}</figcaption>` : ''}</figure>`;
+        return `<p>${para.replace(/\n/g, '<br>')}</p>`;
+      }).join('');
+    }
+    function openJournalDetail(id) {
+      const p = journalPosts.find(x => x.id === id);
+      if (!p) return;
+      currentJournalId = id;
+      p.views = (p.views || 0) + 1;
+      saveLocal();
+      const cover = document.getElementById('jdetail-cover');
+      if (p.cover) { cover.src = p.cover; cover.classList.remove('hidden'); } else cover.classList.add('hidden');
+      document.getElementById('jdetail-tag').textContent = p.tag || 'Thought';
+      document.getElementById('jdetail-date').textContent = p.date || '';
+      document.getElementById('jdetail-views').textContent = `${p.views} views`;
+      document.getElementById('jdetail-title').textContent = p.title;
+      document.getElementById('jdetail-body').innerHTML = formatJournalBody(p.body || '');
+      const liked = getLikedJournalIds().includes(id);
+      document.getElementById('jdetail-like-icon').textContent = liked ? '♥' : '♡';
+      document.getElementById('jdetail-like-count').textContent = (p.likes || 0) > 0 ? p.likes : '';
+      switchTab('journal-detail');
+    }
+    function openJournalModal(post = null) {
+      editingJournalId = post ? post.id : null;
+      document.getElementById('jform-title').value = post?.title || '';
+      document.getElementById('jform-tag').value = post?.tag || 'Thought';
+      document.getElementById('jform-date').value = post?.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('jform-cover').value = post?.cover || '';
+      document.getElementById('jform-body').value = post?.body || '';
+      document.getElementById('modal-journal').classList.remove('hidden');
+    }
+    function editCurrentJournal() {
+      const p = journalPosts.find(x => x.id === currentJournalId);
+      if (p) openJournalModal(p);
+    }
+    function saveJournalPost() {
+      const title = document.getElementById('jform-title').value.trim();
+      const body = document.getElementById('jform-body').value.trim();
+      if (!title || !body) return showToast('Title and body required');
+      const data = {
+        title, body,
+        tag: document.getElementById('jform-tag').value.trim() || 'Thought',
+        date: document.getElementById('jform-date').value,
+        cover: document.getElementById('jform-cover').value.trim()
+      };
+      if (editingJournalId) {
+        const idx = journalPosts.findIndex(x => x.id === editingJournalId);
+        if (idx >= 0) journalPosts[idx] = { ...journalPosts[idx], ...data };
+      } else {
+        journalPosts.unshift({ id: 'j-' + Date.now(), likes: 0, views: 0, ...data });
+      }
+      document.getElementById('modal-journal').classList.add('hidden');
+      saveLocal(); pushToSupabase(); renderAll();
+      showToast('Post saved');
+    }
+    function deleteCurrentJournal() {
+      journalPosts = journalPosts.filter(x => x.id !== currentJournalId);
+      saveLocal(); pushToSupabase(); switchTab('journal');
+      showToast('Post deleted');
+    }
+
+    // --- CONTACT & INBOX ---
+    function setSubmissionType(t) {
+      subType = t;
+      document.getElementById('sub-type-rec').className = t === 'rec' ? 'py-2 font-mono text-xs rounded bg-ink text-bg font-bold' : 'py-2 font-mono text-xs rounded border border-border text-inkMuted';
+      document.getElementById('sub-type-msg').className = t === 'msg' ? 'py-2 font-mono text-xs rounded bg-ink text-bg font-bold' : 'py-2 font-mono text-xs rounded border border-border text-inkMuted';
+      document.getElementById('sub-album').classList.toggle('hidden', t !== 'rec');
+    }
+    function toggleSubAnon() {
+      document.getElementById('sub-identity-fields').classList.toggle('hidden', document.getElementById('sub-anon').checked);
+    }
+    async function submitContact() {
+      const msg = document.getElementById('sub-message').value.trim();
+      if (!msg) return showToast('Please write a message');
+      const anon = document.getElementById('sub-anon').checked;
+      const item = {
+        id: 'sub-' + Date.now(),
+        type: subType,
+        anonymous: anon,
+        name: anon ? '' : document.getElementById('sub-name').value.trim(),
+        contact: anon ? '' : document.getElementById('sub-contact').value.trim(),
+        album: subType === 'rec' ? document.getElementById('sub-album').value.trim() : '',
+        message: msg,
+        date: new Date().toISOString().slice(0, 10)
+      };
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('submissions').insert(item);
+        if (error) return showToast('Error sending submission');
+      }
+      document.getElementById('sub-message').value = '';
+      document.getElementById('sub-album').value = '';
+      showToast('Submission sent!');
+    }
+    function renderInbox() {
+      document.getElementById('inbox-count').textContent = `${submissions.length} items`;
+      document.getElementById('inbox-list').innerHTML = submissions.length
+        ? submissions.map(s => `
+          <div class="bg-surface border border-border rounded p-4 space-y-1.5">
+            <div class="flex items-center justify-between font-mono text-[10px] text-inkMuted uppercase">
+              <span>${escapeHTML(s.type)} · ${s.anonymous ? 'Anonymous' : escapeHTML(s.name || 'Unnamed')} ${s.contact ? '(' + escapeHTML(s.contact) + ')' : ''}</span>
+              <button onclick="deleteSubmission('${s.id}')" class="text-red-400 hover:underline">Delete</button>
+            </div>
+            ${s.album ? `<div class="text-xs font-semibold">${escapeHTML(s.album)}</div>` : ''}
+            <p class="text-xs text-zinc-300">${escapeHTML(s.message)}</p>
+          </div>`).join('')
+        : '<p class="text-xs italic text-inkMuted text-center py-6 border border-dashed border-border rounded">No submissions yet.</p>';
+    }
+    async function deleteSubmission(id) {
+      if (supabaseClient && isAdmin) await supabaseClient.from('submissions').delete().eq('id', id);
+      submissions = submissions.filter(x => x.id !== id);
+      renderInbox();
+    }
+
+    // --- ALBUM MODAL & CRUD ---
+    function setFormStatus(s) {
+      formStatus = s;
+      document.getElementById('status-btn-listened').className = s === 'listened' ? 'py-2 font-mono text-xs rounded bg-ink text-bg font-bold' : 'py-2 font-mono text-xs rounded border border-border text-inkMuted';
+      document.getElementById('status-btn-watchlist').className = s === 'watchlist' ? 'py-2 font-mono text-xs rounded bg-ink text-bg font-bold' : 'py-2 font-mono text-xs rounded border border-border text-inkMuted';
+    }
+    function renderFormTiers() {
+      document.getElementById('form-tier-buttons').innerHTML = TIERS.map(t => {
+        const active = formTier === t.id;
+        return `<button type="button" onclick="formTier='${t.id}'; renderFormTiers();" class="px-3 py-1 rounded font-mono text-xs font-bold border transition" style="${active ? `background:${t.bg};color:${t.color};border-color:${t.border}` : 'border-color:#27272e;color:#9ca3af'}">${t.id}</button>`;
+      }).join('');
+    }
+    function renderFormSongs() {
+      document.getElementById('form-songs-list').innerHTML = formSongs.map((s, i) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-bg border border-border rounded text-xs">
+          <div class="truncate"><span class="font-medium">${escapeHTML(s.title)}</span>${s.note ? ` <span class="text-inkMuted">— ${escapeHTML(s.note)}</span>` : ''}</div>
+          <button type="button" onclick="formSongs.splice(${i},1); renderFormSongs();" class="text-inkMuted hover:text-red-400">×</button>
+        </div>`).join('');
+    }
+    function addSongToForm() {
+      const t = document.getElementById('song-title-input').value.trim();
+      if (!t) return;
+      formSongs.push({ title: t, note: document.getElementById('song-note-input').value.trim() });
+      document.getElementById('song-title-input').value = '';
+      document.getElementById('song-note-input').value = '';
+      renderFormSongs();
+    }
+    function openAddModal() {
+      editingAlbumId = null;
+      document.getElementById('modal-album-title').textContent = 'Add Album';
+      document.getElementById('api-search-input').value = '';
+      document.getElementById('api-search-results').innerHTML = '';
+      document.getElementById('form-title').value = '';
+      document.getElementById('form-artist').value = '';
+      document.getElementById('form-year').value = '';
+      document.getElementById('form-tracks').value = '10';
+      document.getElementById('form-country').value = '';
+      document.getElementById('form-date').value = '';
+      document.getElementById('form-cover').value = '';
+      document.getElementById('form-review').value = '';
+      formStatus = 'listened'; formTier = 'A'; formSongs = [];
+      setFormStatus(formStatus); renderFormTiers(); renderFormSongs();
+      document.getElementById('modal-album').classList.remove('hidden');
+    }
+    function closeAlbumModal() { document.getElementById('modal-album').classList.add('hidden'); }
+    function saveAlbum() {
+      const title = document.getElementById('form-title').value.trim();
+      const artist = document.getElementById('form-artist').value.trim();
+      if (!title || !artist) return showToast('Title and Artist are required');
+      const d = document.getElementById('form-date').value;
+      const payload = {
+        status: formStatus, title, artist,
+        year: parseInt(document.getElementById('form-year').value, 10) || '',
+        trackCount: parseInt(document.getElementById('form-tracks').value, 10) || 10,
+        country: document.getElementById('form-country').value.trim() || 'International',
+        cover: document.getElementById('form-cover').value.trim(),
+        tier: formTier,
+        review: document.getElementById('form-review').value.trim(),
+        likedSongs: formSongs.slice(),
+        listens: d ? [d] : []
+      };
+      if (editingAlbumId) {
+        const idx = albums.findIndex(x => x.id === editingAlbumId);
+        if (idx >= 0) albums[idx] = { ...albums[idx], ...payload };
+      } else {
+        albums.unshift({ id: 'alb-' + Date.now(), favorite: false, ...payload });
+      }
+      closeAlbumModal(); saveLocal(); pushToSupabase(); renderAll();
+      showToast('Album saved');
+    }
+    function openDetail(id) {
+      const a = albums.find(x => x.id === id);
+      if (!a) return;
+      currentDetailId = id;
+      const t = TIER_MAP[a.tier] || TIER_MAP.NR;
+      document.getElementById('detail-cover').src = a.cover || 'https://placehold.co/300x300/141418/52525b?text=NO+COVER';
+      document.getElementById('detail-title').textContent = a.title;
+      document.getElementById('detail-meta').textContent = `${a.artist}${a.year ? ' · ' + a.year : ''}${a.country ? ' · ' + a.country : ''}`;
+      const tierEl = document.getElementById('detail-tier');
+      tierEl.textContent = t.id;
+      tierEl.style.background = t.bg; tierEl.style.color = t.color; tierEl.style.border = `1px solid ${t.border}`;
+      const liked = (a.likedSongs || []).length;
+      const total = parseInt(a.trackCount, 10) || 10;
+      document.getElementById('detail-ratio').textContent = `${liked}/${total} tracks liked (${((liked / total) * 100).toFixed(1)}%)`;
+      document.getElementById('detail-review').textContent = a.review || '';
+      document.getElementById('detail-songs').innerHTML = (a.likedSongs || []).map(s => `
+        <div class="px-3 py-1.5 bg-bg border border-border rounded text-xs">
+          <span class="font-medium">${escapeHTML(s.title)}</span>${s.note ? ` <span class="text-inkMuted">— ${escapeHTML(s.note)}</span>` : ''}
+        </div>`).join('');
+      document.getElementById('detail-fav-btn').textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
+      document.getElementById('modal-detail').classList.remove('hidden');
+    }
+    function toggleFavorite(id) {
+      const a = albums.find(x => x.id === id);
+      if (!a) return;
+      if (!a.favorite && albums.filter(x => x.favorite).length >= 4) return showToast('Max 4 favorites');
+      a.favorite = !a.favorite;
+      document.getElementById('detail-fav-btn').textContent = a.favorite ? '★ Unfavorite' : '☆ Favorite';
+      saveLocal(); pushToSupabase(); renderAll();
+    }
+    function editAlbum(id) {
+      const a = albums.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('modal-detail').classList.add('hidden');
+      editingAlbumId = id;
+      document.getElementById('modal-album-title').textContent = 'Edit Album';
+      document.getElementById('form-title').value = a.title;
+      document.getElementById('form-artist').value = a.artist;
+      document.getElementById('form-year').value = a.year || '';
+      document.getElementById('form-tracks').value = a.trackCount || 10;
+      document.getElementById('form-country').value = a.country || '';
+      document.getElementById('form-date').value = getAlbumListens(a)[0] || '';
+      document.getElementById('form-cover').value = a.cover || '';
+      document.getElementById('form-review').value = a.review || '';
+      formStatus = a.status || 'listened';
+      formTier = a.tier || 'NR';
+      formSongs = (a.likedSongs || []).map(s => ({ ...s }));
+      setFormStatus(formStatus); renderFormTiers(); renderFormSongs();
+      document.getElementById('modal-album').classList.remove('hidden');
+    }
+    function deleteAlbum(id) {
+      albums = albums.filter(x => x.id !== id);
+      document.getElementById('modal-detail').classList.add('hidden');
+      saveLocal(); pushToSupabase(); renderAll();
+      showToast('Album deleted');
+    }
+
+    // --- INIT ---
+    window.onload = async function () {
+      loadLocal();
+      renderAll();
       if (supabaseClient) {
         const { data } = await supabaseClient.auth.getSession();
-        isAdmin = Boolean(data?.session);
-        updateAuthUI();
-        await syncFromSupabase();
+        if (data?.session) { isAdmin = true; loadSubmissions(); }
+        await loadFromSupabase();
       }
-      if (!isAdmin && new URLSearchParams(window.location.search).get('admin') === '1') {
+      applyAdminUI();
+      refreshMissingCovers();
+      if (new URLSearchParams(window.location.search).get('admin') === '1' && !isAdmin) {
         openAuthModal();
       }
-      refreshMissingCovers();
-    });
+    };
   </script>
 </body>
 </html>
