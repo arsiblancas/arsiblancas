@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>arsiblancas</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: '#121215',
+            surface: '#16161a',
+            surfaceHover: '#1f1f24',
+            borderSubtle: '#2a2a30',
+            ink: '#f2efe9',
+            inkMuted: '#9898a0',
+            accent: '#f2efe9',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #121215;
+      color: #f2efe9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Subtle CRT / analog scanline texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.03;
+      background: repeating-linear-gradient(
+        0deg,
+        #fff,
+        #fff 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Review & journal reading/writing font */
+    .font-review {
+      font-family: 'Athelas', Georgia, 'Times New Roman', serif;
+    }
+
+    .brand-wordmark {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.14em;
+    }
+
+    .album-card:hover .cover-wrap {
+      border-color: #f2efe9;
+      filter: contrast(1.06);
+    }
+
+    .modal-backdrop {
+      background-color: rgba(10, 10, 12, 0.82);
+      backdrop-filter: blur(4px);
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Subtle vertical margin signature on large screens */
+    .vertical-signature {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-white/20 selection:text-ink">
+
+  <!-- Vertical margin watermark -->
+  <div class="hidden xl:flex fixed left-3 bottom-8 z-30 pointer-events-none select-none">
+    <span class="vertical-signature font-mono text-[10px] tracking-[0.35em] text-inkMuted/35 uppercase">arsiblancas</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-bg/95 border-b border-borderSubtle backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button onclick="switchTab('home')" class="text-left focus:outline-none">
+        <span class="brand-wordmark text-base sm:text-lg font-semibold text-ink lowercase">arsiblancas</span>
+      </button>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 font-mono">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
+          Home
+        </button>
+        <button data-tab="library" onclick="switchTab('library')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
+          Albums <span id="count-library" class="ml-1 text-[11px] opacity-60">0</span>
+        </button>
+        <button data-tab="watchlist" onclick="switchTab('watchlist')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
+          Watchlist <span id="count-watchlist" class="ml-1 text-[11px] opacity-60">0</span>
+        </button>
+        <button data-tab="tierlist" onclick="switchTab('tierlist')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
+          Tier List
+        </button>
+        <button data-tab="artists" onclick="switchTab('artists')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
+          Top 100 Artists
+        </button>
+        <button data-tab="countries" onclick="switchTab('countries')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
+          Top Countries
+        </button>
+        <button data-tab="journal" onclick="switchTab('journal')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
+          Journal
+        </button>
+        <button data-tab="contact" onclick="switchTab('contact')" class="nav-tab px-3 py-1.5 text-xs uppercase tracking-wider font-medium transition-colors">
+          Contact
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="refreshMissingCovers()" id="refresh-covers-btn" title="Refresh missing album covers" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-surface hover:bg-surfaceHover border border-borderSubtle text-inkMuted hover:text-ink font-medium text-xs transition-all">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>Refresh Covers</span>
+        </button>
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink text-[#0c0c0e] hover:bg-white font-semibold text-sm transition-all active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span class="hidden sm:inline">Add Album</span>
+          <span class="sm:hidden">Add</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Tabs -->
+    <div class="md:hidden border-t border-borderSubtle/60 px-3 py-2 flex items-center gap-1 overflow-x-auto bg-bg font-mono">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Home</button>
+      <button data-tab="library" onclick="switchTab('library')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Albums</button>
+      <button data-tab="watchlist" onclick="switchTab('watchlist')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Watchlist</button>
+      <button data-tab="tierlist" onclick="switchTab('tierlist')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Tier List</button>
+      <button data-tab="artists" onclick="switchTab('artists')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Top 100</button>
+      <button data-tab="countries" onclick="switchTab('countries')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Countries</button>
+      <button data-tab="journal" onclick="switchTab('journal')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Journal</button>
+      <button data-tab="contact" onclick="switchTab('contact')" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors">Contact</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- VIEW 0: Home -->
+    <section id="view-home" class="space-y-12">
+      <!-- Stats Strip -->
+      <div class="flex flex-wrap items-end justify-between gap-6 border-b border-dashed border-borderSubtle pb-6">
+        <div class="flex items-end gap-10">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-widest text-inkMuted mb-1">Listened in <span id="home-year">2026</span></p>
+            <p id="home-year-count" class="text-3xl sm:text-4xl font-bold font-mono text-ink">0</p>
+          </div>
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-widest text-inkMuted mb-1">Total Albums</p>
+            <p id="home-total-count" class="text-3xl sm:text-4xl font-bold font-mono text-ink">0</p>
+          </div>
+        </div>
+        <div class="text-xs font-mono text-inkMuted uppercase tracking-wider">
+          Personal music log &amp; archive
+        </div>
+      </div>
+
+      <!-- Favorite 4 Albums -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">01 / Favorite Albums (Top 4)</h3>
+        </div>
+        <div id="home-favorites-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5"></div>
+        <p id="home-favorites-empty" class="hidden text-xs text-inkMuted italic py-6 border border-dashed border-borderSubtle text-center">
+          No favorites selected yet. Open any album and click <span class="text-ink">☆ Favorite</span> to pin it here (max 4).
+        </p>
+      </div>
+
+      <!-- Recent Listens -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">02 / Recent Listens</h3>
+          <span class="font-mono text-[10px] text-inkMuted uppercase tracking-wider">Only dated logs appear here</span>
+        </div>
+        <div id="home-recents-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5"></div>
+        <p id="home-recents-empty" class="hidden text-xs text-inkMuted italic py-4">
+          No dated listens yet. Add a listen date when logging or relistening an album.
+        </p>
+      </div>
+
+      <!-- Recent Reviews -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">03 / Recent Reviews</h3>
+        </div>
+        <div id="home-reviews-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <p id="home-reviews-empty" class="hidden text-xs text-inkMuted italic py-4">No written reviews yet.</p>
+      </div>
+
+      <!-- Mini Stats Charts (Letterboxd style) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-1.5 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+            <span>Ratings</span>
+            <span id="chart-tier-total">0</span>
+          </div>
+          <div class="flex items-end gap-1.5 h-20 pt-2" id="chart-tiers"></div>
+          <div class="flex items-center justify-between font-mono text-[10px] text-inkMuted">
+            <span>F</span>
+            <span>S</span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-1.5 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+            <span>Decades</span>
+            <span id="chart-decade-total">0</span>
+          </div>
+          <div class="flex items-end gap-1.5 h-20 pt-2" id="chart-decades"></div>
+          <div id="chart-decade-labels" class="flex items-center justify-between font-mono text-[10px] text-inkMuted"></div>
+        </div>
+      </div>
+
+      <!-- Latest Journal / Blog Posts -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">04 / Latest Journal</h3>
+          <button onclick="switchTab('journal')" class="font-mono text-[10px] uppercase tracking-wider text-inkMuted hover:text-ink transition-colors">
+            View all →
+          </button>
+        </div>
+        <div id="home-journal-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <p id="home-journal-empty" class="hidden text-xs text-inkMuted italic py-4">No journal posts yet. Write about band news, the music industry, or anything on your mind.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Albums (Listened Grid) -->
+    <section id="view-library" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
+        <div class="relative flex-1 max-w-sm">
+          <svg class="w-4 h-4 text-inkMuted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+          </svg>
+          <input id="search-library" oninput="renderLibrary()" type="text" placeholder="Search album or artist..." class="w-full pl-9 pr-3 py-2 bg-surface border border-borderSubtle text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-zinc-400" />
+        </div>
+        <div id="tier-filters" class="flex items-center gap-1 flex-wrap font-mono"></div>
+      </div>
+
+      <div id="library-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+      <div id="library-empty" class="hidden text-center py-20 border border-dashed border-borderSubtle bg-surface/40">
+        <p class="text-ink font-medium">No albums match this filter.</p>
+        <p class="text-inkMuted text-sm mt-1">Add a new album to start growing your archive.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Watchlist -->
+    <section id="view-watchlist" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Watchlist</h2>
+          <p class="text-sm text-inkMuted mt-1">Albums in your queue. Rate and move them to your library in one click.</p>
+        </div>
+        <button onclick="openAddModal('watchlist')" class="self-start sm:self-auto px-4 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs sm:text-sm font-semibold transition-colors">
+          + Add to List
+        </button>
+      </div>
+
+      <div id="watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+      <div id="watchlist-empty" class="hidden text-center py-20 border border-dashed border-borderSubtle bg-surface/40">
+        <p class="text-ink font-medium">Your watchlist is currently empty.</p>
+        <p class="text-inkMuted text-sm mt-1">Save albums you want to listen to next.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Tier List -->
+    <section id="view-tierlist" class="hidden space-y-6">
+      <div class="border-b border-dashed border-borderSubtle pb-4">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Tier List</h2>
+        <p class="text-sm text-inkMuted mt-1">All your logged albums grouped by tier. Click any cover to open its full review.</p>
+      </div>
+      <div id="tierlist-container" class="space-y-3"></div>
+      <div id="tierlist-empty" class="hidden text-center py-20 border border-dashed border-borderSubtle bg-surface/40">
+        <p class="text-ink font-medium">No rated albums yet to build a tier list.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Top 100 Artists -->
+    <section id="view-artists" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Top 100 Artists</h2>
+          <p class="text-sm text-inkMuted mt-1">Like Ratio: (Liked Songs / Total Tracks) × 100. Top 3 rows feature subtle artist photos.</p>
+        </div>
+        <div class="flex items-center gap-1 font-mono text-xs">
+          <button id="sort-ratio" onclick="setArtistSort('ratio')" class="px-3 py-1.5 border border-borderSubtle transition-colors">Like Ratio (%)</button>
+          <button id="sort-avg" onclick="setArtistSort('avg')" class="px-3 py-1.5 border border-borderSubtle transition-colors">Tier Average</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-borderSubtle bg-surface">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-borderSubtle font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+              <th class="py-3 px-4 w-16">#</th>
+              <th class="py-3 px-4">Artist</th>
+              <th class="py-3 px-4 text-center">Albums</th>
+              <th class="py-3 px-4 text-center">Liked / Total</th>
+              <th class="py-3 px-4">Like Ratio</th>
+              <th class="py-3 px-4 text-right">Tier Avg</th>
+            </tr>
+          </thead>
+          <tbody id="artists-tbody" class="divide-y divide-borderSubtle"></tbody>
+        </table>
+        <div id="artists-empty" class="hidden text-center py-16 px-4">
+          <p class="text-ink font-medium">No artists logged yet.</p>
+        </div>
+      </div>
+
+      <!-- Selected Artist Albums -->
+      <div id="artist-albums-section" class="hidden space-y-4 pt-2">
+        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">
+            Albums by <span id="artist-albums-title" class="text-ink"></span>
+          </h3>
+          <button onclick="clearSelectedArtist()" class="font-mono text-[11px] text-inkMuted hover:text-ink transition-colors">
+            Close ✕
+          </button>
+        </div>
+        <div id="artist-albums-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: Top Countries -->
+    <section id="view-countries" class="hidden space-y-6">
+      <div class="border-b border-dashed border-borderSubtle pb-4">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Top Countries</h2>
+        <p class="text-sm text-inkMuted mt-1">Like Ratio: (Liked Songs / Total Tracks) × 100. Multinational bands are grouped as International.</p>
+      </div>
+
+      <div class="overflow-x-auto border border-borderSubtle bg-surface">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-borderSubtle font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+              <th class="py-3 px-4 w-16">#</th>
+              <th class="py-3 px-4">Country / Category</th>
+              <th class="py-3 px-4 text-center">Albums</th>
+              <th class="py-3 px-4 text-center">Liked / Total</th>
+              <th class="py-3 px-4">Like Ratio</th>
+              <th class="py-3 px-4 text-right">Tier Avg</th>
+            </tr>
+          </thead>
+          <tbody id="countries-tbody" class="divide-y divide-borderSubtle"></tbody>
+        </table>
+        <div id="countries-empty" class="hidden text-center py-16 px-4">
+          <p class="text-ink font-medium">No country data available yet.</p>
+          <p class="text-inkMuted text-sm mt-1">Countries are fetched automatically via MusicBrainz or can be set manually.</p>
+        </div>
+      </div>
+
+      <!-- Selected Country Albums -->
+      <div id="country-albums-section" class="hidden space-y-4 pt-2">
+        <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">
+            Albums from <span id="country-albums-title" class="text-ink"></span>
+          </h3>
+          <button onclick="clearSelectedCountry()" class="font-mono text-[11px] text-inkMuted hover:text-ink transition-colors">
+            Close ✕
+          </button>
+        </div>
+        <div id="country-albums-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5B: Journal / Freeform Blog -->
+    <section id="view-journal" class="hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Journal</h2>
+          <p class="text-sm text-inkMuted mt-1">Essays, band news, industry thoughts, or loose notes.</p>
+        </div>
+        <button onclick="openJournalModal()" class="self-start sm:self-auto px-4 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs sm:text-sm font-semibold transition-colors">
+          + New Post
+        </button>
+      </div>
+
+      <div id="journal-list" class="space-y-4"></div>
+      <div id="journal-empty" class="hidden text-center py-20 px-4 border border-dashed border-borderSubtle bg-surface/40">
+        <p class="text-ink font-medium text-base">No journal posts yet.</p>
+        <p class="text-inkMuted text-sm mt-1">Click "+ New Post" to write your first entry.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 5C: Contact & Visitor Submissions -->
+    <section id="view-contact" class="hidden space-y-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-borderSubtle pb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Contact &amp; Submissions</h2>
+          <p class="text-sm text-inkMuted mt-1">Recommend an album or leave a note — anonymously or with your name.</p>
+        </div>
+        <a href="https://instagram.com/arsiblancas" target="_blank" rel="noopener noreferrer" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs sm:text-sm font-semibold font-mono transition-colors">
+          Instagram @arsiblancas ↗
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+        <!-- Submission Form -->
+        <form onsubmit="handleSubmissionSubmit(event)" class="lg:col-span-2 bg-surface border border-borderSubtle p-6 space-y-4">
+          <div class="flex gap-2 font-mono text-xs">
+            <button type="button" id="sub-type-rec" onclick="setSubmissionType('rec')" class="flex-1 py-2 border border-borderSubtle bg-ink text-[#0c0c0e] font-semibold transition-colors">Album Rec</button>
+            <button type="button" id="sub-type-msg" onclick="setSubmissionType('msg')" class="flex-1 py-2 border border-borderSubtle bg-bg text-inkMuted transition-colors">Message</button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label for="sub-anon" class="font-mono text-[11px] uppercase tracking-wider text-inkMuted cursor-pointer">Send anonymously</label>
+            <input id="sub-anon" type="checkbox" onchange="toggleAnonFields()" class="w-4 h-4 accent-white cursor-pointer" />
+          </div>
+
+          <div id="sub-identity-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Name (optional)</label>
+              <input id="sub-name" type="text" placeholder="Your name" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Contact / IG (optional)</label>
+              <input id="sub-contact" type="text" placeholder="@handle or email" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+            </div>
+          </div>
+
+          <div id="sub-album-field">
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Album &amp; Artist</label>
+            <input id="sub-album" type="text" placeholder="e.g. Loveless — My Bloody Valentine" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Message / Note *</label>
+            <textarea id="sub-message" rows="5" required placeholder="Write anything in any language..." class="font-review w-full px-3 py-2 bg-bg border border-borderSubtle text-base text-ink leading-relaxed focus:outline-none focus:border-zinc-400 resize-y"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-mono uppercase tracking-wider font-semibold transition-colors">
+            Send Submission
+          </button>
+        </form>
+
+        <!-- Inbox List -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-2">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-zinc-200 font-bold">Inbox</h3>
+            <span id="inbox-count" class="font-mono text-[11px] text-inkMuted">0 items</span>
+          </div>
+          <div id="inbox-list" class="space-y-3"></div>
+          <p id="inbox-empty" class="hidden text-xs text-inkMuted italic py-8 text-center border border-dashed border-borderSubtle">
+            No submissions yet.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: Full-Page Blog Detail View -->
+    <section id="view-detail" class="hidden space-y-8">
+      <div class="flex items-center justify-between border-b border-dashed border-borderSubtle pb-4">
+        <button onclick="switchTab(lastTab || 'library')" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-inkMuted hover:text-ink transition-colors">
+          ← Back
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="detail-fav-btn" onclick="toggleFavoriteFromDetail()" class="px-3 py-1.5 text-xs font-mono border border-borderSubtle text-inkMuted hover:text-ink transition-colors">☆ Favorite</button>
+          <button id="detail-relisten-btn" onclick="openRelistenPrompt()" class="px-3 py-1.5 text-xs font-mono border border-borderSubtle text-inkMuted hover:text-ink transition-colors">+ Log Relisten</button>
+          <button id="detail-edit-btn" onclick="openEditFromDetail()" class="px-3 py-1.5 text-xs font-semibold bg-ink text-[#0c0c0e] hover:bg-white transition-colors">Edit Review / Album</button>
+          <button id="detail-delete-btn" onclick="deleteFromDetail()" class="px-3 py-1.5 text-xs font-mono border border-borderSubtle text-inkMuted hover:text-red-400 transition-colors">Delete</button>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
+        <img id="detail-cover" src="" alt="" class="w-40 sm:w-52 aspect-square object-cover border border-borderSubtle bg-surface shrink-0" />
+        <div class="space-y-3 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="detail-tier-badge" class="px-2 py-0.5 text-xs font-mono font-bold border border-borderSubtle"></span>
+            <span id="detail-country-badge" class="hidden px-2 py-0.5 text-xs font-mono border border-borderSubtle text-inkMuted"></span>
+            <span id="detail-review-date" class="hidden font-mono text-[11px] text-inkMuted"></span>
+          </div>
+          <h1 id="detail-title" class="text-2xl sm:text-4xl font-bold tracking-tight text-ink"></h1>
+          <p id="detail-meta" class="text-sm sm:text-base text-inkMuted"></p>
+          <p id="detail-stats" class="font-mono text-xs text-inkMuted"></p>
+          <div id="detail-listens-history" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Song Notes -->
+      <div id="detail-songs-section" class="space-y-4 border-t border-dashed border-borderSubtle pt-6">
+        <h3 class="font-mono text-xs uppercase tracking-widest text-inkMuted">Track Notes &amp; Favorites</h3>
+        <div id="detail-songs-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Overall Album Review -->
+      <div class="space-y-4 border-t border-dashed border-borderSubtle pt-6">
+        <h3 class="font-mono text-xs uppercase tracking-widest text-inkMuted">Overall Album Thoughts</h3>
+        <article id="detail-review-text" class="font-review text-lg sm:text-xl text-ink/90 leading-8 whitespace-pre-line max-w-3xl"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderSubtle bg-bg mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-[11px] text-inkMuted uppercase tracking-widest">arsiblancas</span>
+        <a href="https://instagram.com/arsiblancas" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] text-inkMuted hover:text-ink transition-colors">
+          Instagram ↗
+        </a>
+        <button onclick="switchTab('contact')" class="font-mono text-[11px] text-inkMuted hover:text-ink transition-colors">
+          Submit / Contact
+        </button>
+      </div>
+      <div class="flex items-center gap-2 font-mono text-xs">
+        <button onclick="exportData()" class="px-3 py-1.5 bg-surface border border-borderSubtle text-inkMuted hover:text-ink transition-colors">Export (JSON)</button>
+        <label class="px-3 py-1.5 bg-surface border border-borderSubtle text-inkMuted hover:text-ink transition-colors cursor-pointer">
+          Import (JSON)
+          <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL: Add / Edit Album -->
+  <div id="modal-album" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="handleBackdropClick(event, 'modal-album')">
+    <div class="bg-surface border border-borderSubtle max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-surface px-6 py-4 border-b border-borderSubtle flex items-center justify-between z-10">
+        <h3 id="modal-album-title" class="text-base font-bold text-ink">Add Album</h3>
+        <button onclick="closeModal('modal-album')" class="p-1.5 text-inkMuted hover:text-ink hover:bg-surfaceHover transition-colors">✕</button>
+      </div>
+
+      <form onsubmit="handleAlbumSubmit(event)" class="p-6 space-y-5">
+        <input type="hidden" id="form-id" />
+
+        <!-- iTunes / Apple Music Search -->
+        <div class="p-3.5 bg-bg border border-borderSubtle space-y-2">
+          <label class="block font-mono text-[10px] uppercase tracking-widest text-inkMuted">Quick Fill from Apple Music / iTunes</label>
+          <div class="flex gap-2">
+            <input id="itunes-query" type="text" placeholder="e.g. Room on Fire The Strokes" class="flex-1 px-3 py-1.5 bg-surface border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+            <button type="button" onclick="searchITunes()" class="px-3.5 py-1.5 bg-ink text-[#0c0c0e] text-xs font-semibold hover:bg-white transition-colors">Search</button>
+          </div>
+          <div id="itunes-results" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <!-- Status Toggle -->
+        <div class="flex gap-2 font-mono text-xs">
+          <button type="button" id="status-btn-listened" onclick="setFormStatus('listened')" class="flex-1 py-2 border border-borderSubtle transition-colors">Listened</button>
+          <button type="button" id="status-btn-watchlist" onclick="setFormStatus('watchlist')" class="flex-1 py-2 border border-borderSubtle transition-colors">Watchlist</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Album Title *</label>
+            <input id="form-title" type="text" required class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Artist *</label>
+            <input id="form-artist" type="text" required class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Release Year</label>
+            <input id="form-year" type="number" min="1900" max="2030" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Total Tracks</label>
+            <input id="form-track-count" type="number" min="1" max="300" value="10" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Country (auto or manual)</label>
+            <input id="form-country" type="text" placeholder="USA, Iceland, International..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Listen Date (optional)</label>
+            <input id="form-date" type="date" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Cover Image URL</label>
+          <input id="form-cover" type="url" placeholder="https://..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+        </div>
+
+        <!-- Tier Selector -->
+        <div id="form-tier-wrap" class="space-y-1.5">
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted">Tier Rating</label>
+          <div id="form-tier-buttons" class="flex flex-wrap gap-1.5 font-mono"></div>
+        </div>
+
+        <!-- Liked Songs & Optional Notes -->
+        <div id="form-songs-wrap" class="space-y-2">
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted">Liked Songs &amp; Optional Notes</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="song-title-input" type="text" placeholder="Song title..." class="flex-1 px-3 py-1.5 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+            <input id="song-note-input" type="text" placeholder="Optional note..." class="font-review flex-1 px-3 py-1.5 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+            <button type="button" onclick="addSongToForm()" class="px-3 py-1.5 bg-surfaceHover border border-borderSubtle text-xs font-mono hover:text-white">+ Add</button>
+          </div>
+          <div id="form-songs-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Review -->
+        <div id="form-review-wrap">
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Overall Album Thoughts</label>
+          <textarea id="form-review" rows="5" placeholder="Write your full review in any language..." class="font-review w-full px-3 py-2 bg-bg border border-borderSubtle text-base text-ink leading-relaxed focus:outline-none focus:border-zinc-400 resize-y"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-borderSubtle flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-album')" class="px-4 py-2 text-xs text-inkMuted hover:text-ink">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-semibold">Save Album</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: New / Edit Journal Post -->
+  <div id="modal-journal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="handleBackdropClick(event, 'modal-journal')">
+    <div class="bg-surface border border-borderSubtle max-w-2xl w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <h3 id="journal-modal-title" class="text-base font-bold text-ink">New Journal Post</h3>
+        <button onclick="closeModal('modal-journal')" class="p-1.5 text-inkMuted hover:text-ink hover:bg-surfaceHover">✕</button>
+      </div>
+      <form onsubmit="handleJournalSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="journal-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Title *</label>
+            <input id="journal-title" type="text" required placeholder="Post title..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Tag / Category</label>
+            <input id="journal-tag" type="text" placeholder="News, Essay, Thought..." class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Body *</label>
+          <textarea id="journal-body" rows="8" required placeholder="Write freely in any language..." class="font-review w-full px-3 py-2 bg-bg border border-borderSubtle text-base text-ink leading-relaxed focus:outline-none focus:border-zinc-400 resize-y"></textarea>
+        </div>
+        <div class="pt-3 border-t border-borderSubtle flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-journal')" class="px-4 py-2 text-xs text-inkMuted hover:text-ink">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-semibold">Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Log Relisten -->
+  <div id="modal-relisten" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="handleBackdropClick(event, 'modal-relisten')">
+    <div class="bg-surface border border-borderSubtle max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <h3 class="text-sm font-bold text-ink">Log Relisten</h3>
+        <button onclick="closeModal('modal-relisten')" class="p-1 text-inkMuted hover:text-ink">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-1">Listen Date</label>
+          <input id="relisten-date" type="date" class="w-full px-3 py-2 bg-bg border border-borderSubtle text-sm text-ink focus:outline-none focus:border-zinc-400" />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-relisten')" class="px-3 py-1.5 text-xs text-inkMuted hover:text-ink">Cancel</button>
+          <button type="button" onclick="confirmRelisten()" class="px-4 py-1.5 bg-ink text-[#0c0c0e] hover:bg-white text-xs font-semibold">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-ink text-[#0c0c0e] font-mono text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    // --- Storage Keys ---
+    const STORAGE_KEY = 'arsiblancas_albums_v1';
+    const ARTIST_PHOTOS_KEY = 'arsiblancas_artist_photos_v1';
+    const JOURNAL_KEY = 'arsiblancas_journal_v1';
+    const INBOX_KEY = 'arsiblancas_inbox_v1';
+    // --- Tiers (colored for instant visual hierarchy) ---
+    const TIERS = [
+      { key: 'S',  score: 10, label: 'Masterpiece', color: '#eab308', bg: 'rgba(234,179,8,0.14)',  border: 'rgba(234,179,8,0.45)' },
+      { key: 'A+', score: 9,  label: 'Essential',   color: '#22c55e', bg: 'rgba(34,197,94,0.14)',  border: 'rgba(34,197,94,0.45)' },
+      { key: 'A',  score: 8,  label: 'Great',       color: '#10b981', bg: 'rgba(16,185,129,0.14)', border: 'rgba(16,185,129,0.45)' },
+      { key: 'B',  score: 7,  label: 'Good',        color: '#38bdf8', bg: 'rgba(56,189,248,0.14)', border: 'rgba(56,189,248,0.45)' },
+      { key: 'C',  score: 6,  label: 'Decent',      color: '#a78bfa', bg: 'rgba(167,139,250,0.14)',border: 'rgba(167,139,250,0.45)' },
+      { key: 'D',  score: 5,  label: 'Mid',         color: '#f97316', bg: 'rgba(249,115,22,0.14)', border: 'rgba(249,115,22,0.45)' },
+      { key: 'E',  score: 3,  label: 'Weak',        color: '#fb7185', bg: 'rgba(251,113,133,0.14)',border: 'rgba(251,113,133,0.45)' },
+      { key: 'F',  score: 1,  label: 'Bad',         color: '#ef4444', bg: 'rgba(239,68,68,0.14)',  border: 'rgba(239,68,68,0.45)' }
+    ];
+    const TIER_MAP = Object.fromEntries(TIERS.map(t => [t.key, t]));
+
+    // --- Country ISO Map ---
+    const COUNTRY_CODE_MAP = {
+      'usa': 'us', 'us': 'us', 'united states': 'us', 'abd': 'us',
+      'uk': 'gb', 'gb': 'gb', 'united kingdom': 'gb', 'england': 'gb', 'ingiltere': 'gb',
+      'iceland': 'is', 'izlanda': 'is', 'i̇zlanda': 'is',
+      'turkey': 'tr', 'türkiye': 'tr', 'turkiye': 'tr',
+      'japan': 'jp', 'japonya': 'jp',
+      'france': 'fr', 'fransa': 'fr',
+      'germany': 'de', 'almanya': 'de',
+      'canada': 'ca', 'kanada': 'ca',
+      'australia': 'au', 'avustralya': 'au',
+      'sweden': 'se', 'isveç': 'se', 'isvec': 'se',
+      'norway': 'no', 'norveç': 'no', 'norvec': 'no',
+      'ireland': 'ie', 'irlanda': 'ie',
+      'italy': 'it', 'italya': 'it',
+      'spain': 'es', 'ispanya': 'es',
+      'brazil': 'br', 'brezilya': 'br',
+      'russia': 'ru', 'rusya': 'ru'
+    };
+
+    const SAMPLE_DATA = [
+      {
+        id: 'alb-1',
+        title: 'Room on Fire',
+        artist: 'The Strokes',
+        year: 2003,
+        trackCount: 11,
+        country: 'USA',
+        status: 'listened',
+        tier: 'S',
+        cover: '',
+        songs: [
+          { title: 'What Ever Happened?', note: '' },
+          { title: 'Reptilia', note: '' },
+          { title: 'Automatic Stop', note: '' },
+          { title: '12:51', note: '' }
+        ],
+        review: 'İlk albümün enerjisini biraz daha keskin ve olgun bir prodüksiyonla sürdürüyor.',
+        reviewDate: '2026-12-20',
+        listens: ['2026-12-20'],
+        favorite: true,
+        createdAt: Date.now() - 300000
+      },
+      {
+        id: 'alb-2',
+        title: 'The Velvet Underground & Nico',
+        artist: 'The Velvet Underground',
+        year: 1967,
+        trackCount: 11,
+        country: 'USA',
+        status: 'listened',
+        tier: 'A+',
+        cover: '',
+        songs: [
+          { title: 'Sunday Morning', note: '' },
+          { title: 'Venus in Furs', note: '' },
+          { title: 'Heroin', note: '' },
+          { title: 'I\'ll Be Your Mirror', note: '' }
+        ],
+        review: 'Alternatif müziğin çıkış noktası. Her dinleyişte farklı bir detay yakalanıyor.',
+        reviewDate: '2026-12-21',
+        listens: ['2026-12-21'],
+        favorite: true,
+        createdAt: Date.now() - 200000
+      },
+      {
+        id: 'alb-3',
+        title: 'Ágætis byrjun',
+        artist: 'Sigur Rós',
+        year: 1999,
+        trackCount: 10,
+        country: 'Iceland',
+        status: 'listened',
+        tier: 'A',
+        cover: '',
+        songs: [
+          { title: 'Svefn-g-englar', note: '' },
+          { title: 'Starálfur', note: '' },
+          { title: 'Viðrar vel til loftárása', note: '' }
+        ],
+        review: 'Gece kulaklıkla dinlendiğinde zaman algısını sıfırlayan bir post-rock klasiği.',
+        reviewDate: '2026-12-22',
+        listens: ['2026-12-22'],
+        favorite: false,
+        createdAt: Date.now() - 100000
+      }
+    ];
+
+    const SAMPLE_JOURNAL = [
+      {
+        id: 'jrn-sample-1',
+        title: 'Why I Still Prefer Full Albums Over Playlists',
+        tag: 'Thought',
+        date: '2026-12-24',
+        createdAt: Date.now() - 50000,
+        body: 'Algorithmic playlists are convenient when you just need background noise, but they flatten the way music actually sticks with you.\n\nListening to a full album from track one to the closer forces you to sit with the artist\'s pacing — the awkward transitions, the quiet interludes, the songs that only make sense after you\'ve heard the two tracks before them.\n\nThat\'s the main reason I built arsiblancas: to slow down, actually finish records, and keep a small personal archive of what they felt like at the time.'
+      }
+    ];
+
+    // --- State ---
+    let albums = [];
+    let artistPhotos = {};
+    let journalPosts = [];
+    let submissions = [];
+    let currentTab = 'home';
+    let lastTab = 'library';
+    let activeTierFilter = 'ALL';
+    let artistSortMode = 'ratio';
+    let currentDetailId = null;
+    let formStatus = 'listened';
+    let formTier = 'A';
+    let formSongs = [];
+    let submissionType = 'rec';
+    let selectedCountryKey = null;
+    let selectedArtistKey = null;
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeKey(str) {
+      return String(str || '').trim().toLocaleLowerCase('tr-TR');
+    }
+
+    function normalizeSong(s) {
+      if (typeof s === 'string') return { title: s, note: '' };
+      return { title: s?.title || '', note: s?.note || '' };
+    }
+
+    function getAlbumListens(album) {
+      if (Array.isArray(album.listens)) return album.listens.filter(Boolean);
+      return album.listenedDate ? [album.listenedDate] : [];
+    }
+
+    function generatePlaceholderCover(title) {
+      const text = encodeURIComponent((title || 'Album').slice(0, 18));
+      return `https://placehold.co/600x600/1a1a1f/9898a0?text=${text}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function delay(ms) {
+      return new Promise(res => setTimeout(res, ms));
+    }
+
+    // --- Storage ---
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        albums = raw ? JSON.parse(raw) : SAMPLE_DATA.map(a => ({ ...a }));
+      } catch (e) {
+        albums = SAMPLE_DATA.map(a => ({ ...a }));
+      }
+      try {
+        const rawPhotos = localStorage.getItem(ARTIST_PHOTOS_KEY);
+        artistPhotos = rawPhotos ? JSON.parse(rawPhotos) : {};
+      } catch (e) {
+        artistPhotos = {};
+      }
+      try {
+        const rawJournal = localStorage.getItem(JOURNAL_KEY);
+        const parsedJournal = rawJournal ? JSON.parse(rawJournal) : [];
+        journalPosts = Array.isArray(parsedJournal) && parsedJournal.length > 0
+          ? parsedJournal
+          : SAMPLE_JOURNAL.map(p => ({ ...p }));
+      } catch (e) {
+        journalPosts = SAMPLE_JOURNAL.map(p => ({ ...p }));
+      }
+      try {
+        const rawInbox = localStorage.getItem(INBOX_KEY);
+        const parsedInbox = rawInbox ? JSON.parse(rawInbox) : [];
+        submissions = Array.isArray(parsedInbox) ? parsedInbox : [];
+      } catch (e) {
+        submissions = [];
+      }
+    }
+
+    function saveArtistPhotos() {
+      try {
+        localStorage.setItem(ARTIST_PHOTOS_KEY, JSON.stringify(artistPhotos));
+      } catch (e) {}
+    }
+
+    function saveJournal() {
+      try {
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(journalPosts));
+      } catch (e) {
+        showToast('Storage might be full.');
+      }
+    }
+
+    function saveInbox() {
+      try {
+        localStorage.setItem(INBOX_KEY, JSON.stringify(submissions));
+      } catch (e) {
+        showToast('Storage might be full.');
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(albums));
+      } catch (e) {
+        showToast('Storage might be full.');
+      }
+    }
+
+    function updateCounts() {
+      const libCount = albums.filter(a => a.status !== 'watchlist').length;
+      const watchCount = albums.filter(a => a.status === 'watchlist').length;
+      const elLib = document.getElementById('count-library');
+      const elWatch = document.getElementById('count-watchlist');
+      if (elLib) elLib.textContent = libCount;
+      if (elWatch) elWatch.textContent = watchCount;
+    }
+
+    function renderAlbumCard(album) {
+      const tier = TIER_MAP[album.tier];
+      const cover = album.cover || generatePlaceholderCover(album.title);
+      const badge = (album.status !== 'watchlist' && tier)
+        ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 text-[10px] font-mono font-bold border" style="background-color:${tier.bg};color:${tier.color};border-color:${tier.border};">${tier.key}</span>`
+        : '';
+      return `
+        <article onclick="openDetail('${album.id}')" class="album-card group cursor-pointer space-y-2">
+          <div class="cover-wrap relative aspect-square bg-surface border border-borderSubtle overflow-hidden transition-all">
+            <img src="${escapeHTML(cover)}" alt="${escapeHTML(album.title)}" onerror="this.src='${generatePlaceholderCover(album.title)}'" class="w-full h-full object-cover" />
+            ${badge}
+          </div>
+          <div class="min-w-0">
+            <h4 class="text-sm font-semibold text-ink truncate group-hover:underline">${escapeHTML(album.title)}</h4>
+            <p class="text-xs text-inkMuted truncate">${escapeHTML(album.artist)}${album.year ? ' · ' + album.year : ''}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHome() {
+      const currentYear = String(new Date().getFullYear());
+      const listened = albums.filter(a => a.status !== 'watchlist');
+      const yearEl = document.getElementById('home-year');
+      const yearCountEl = document.getElementById('home-year-count');
+      const totalCountEl = document.getElementById('home-total-count');
+
+      let yearListens = 0;
+      listened.forEach(a => {
+        getAlbumListens(a).forEach(d => {
+          if (String(d).startsWith(currentYear)) yearListens += 1;
+        });
+      });
+
+      if (yearEl) yearEl.textContent = currentYear;
+      if (yearCountEl) yearCountEl.textContent = yearListens;
+      if (totalCountEl) totalCountEl.textContent = listened.length;
+
+      // Favorites (Top 4)
+      const favs = listened.filter(a => a.favorite).slice(0, 4);
+      const favGrid = document.getElementById('home-favorites-grid');
+      const favEmpty = document.getElementById('home-favorites-empty');
+      if (favGrid && favEmpty) {
+        if (favs.length === 0) {
+          favGrid.innerHTML = '';
+          favEmpty.classList.remove('hidden');
+        } else {
+          favEmpty.classList.add('hidden');
+          favGrid.innerHTML = favs.map(a => renderAlbumCard(a)).join('');
+        }
+      }
+
+      // Recent Listens (only dated logs)
+      const datedEvents = [];
+      listened.forEach(a => {
+        getAlbumListens(a).forEach(d => {
+          datedEvents.push({ album: a, date: d });
+        });
+      });
+      datedEvents.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const recentEvents = datedEvents.slice(0, 4);
+      const recGrid = document.getElementById('home-recents-grid');
+      const recEmpty = document.getElementById('home-recents-empty');
+      if (recGrid && recEmpty) {
+        if (recentEvents.length === 0) {
+          recGrid.innerHTML = '';
+          recEmpty.classList.remove('hidden');
+        } else {
+          recEmpty.classList.add('hidden');
+          recGrid.innerHTML = recentEvents.map(ev => `
+            <div class="space-y-1">
+              ${renderAlbumCard(ev.album)}
+              <p class="font-mono text-[10px] text-inkMuted">${escapeHTML(ev.date)}</p>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Recent Reviews
+      const reviews = listened
+        .filter(a => (a.review || '').trim().length > 0)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, 4);
+      const revList = document.getElementById('home-reviews-list');
+      const revEmpty = document.getElementById('home-reviews-empty');
+      if (revList && revEmpty) {
+        if (reviews.length === 0) {
+          revList.innerHTML = '';
+          revEmpty.classList.remove('hidden');
+        } else {
+          revEmpty.classList.add('hidden');
+          revList.innerHTML = reviews.map(a => {
+            const tier = TIER_MAP[a.tier];
+            return `
+              <article onclick="openDetail('${a.id}')" class="flex gap-4 p-4 bg-surface border border-borderSubtle hover:border-zinc-500 cursor-pointer transition-colors">
+                <img src="${escapeHTML(a.cover || generatePlaceholderCover(a.title))}" onerror="this.src='${generatePlaceholderCover(a.title)}'" class="w-16 h-16 object-cover border border-borderSubtle shrink-0" />
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <h4 class="text-sm font-bold text-ink truncate">${escapeHTML(a.title)}</h4>
+                      <p class="text-xs text-inkMuted truncate">${escapeHTML(a.artist)}</p>
+                    </div>
+                    ${tier ? `<span class="px-1.5 py-0.5 text-[10px] font-mono font-bold border shrink-0" style="background-color:${tier.bg};color:${tier.color};border-color:${tier.border};">${tier.key}</span>` : ''}
+                  </div>
+                  <p class="font-review text-sm text-ink/85 line-clamp-2 leading-relaxed">${escapeHTML(a.review)}</p>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+      }
+
+      // Latest Journal Posts
+      const latestPosts = [...journalPosts]
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, 2);
+      const jList = document.getElementById('home-journal-list');
+      const jEmpty = document.getElementById('home-journal-empty');
+      if (jList && jEmpty) {
+        if (latestPosts.length === 0) {
+          jList.innerHTML = '';
+          jEmpty.classList.remove('hidden');
+        } else {
+          jEmpty.classList.add('hidden');
+          jList.innerHTML = latestPosts.map(p => `
+            <article onclick="switchTab('journal')" class="p-4 bg-surface border border-borderSubtle hover:border-zinc-500 cursor-pointer transition-colors space-y-2">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-inkMuted">
+                <span>${escapeHTML(p.date || '')}</span>
+                ${p.tag ? `<span>${escapeHTML(p.tag)}</span>` : ''}
+              </div>
+              <h4 class="text-sm font-bold text-ink">${escapeHTML(p.title)}</h4>
+              <p class="font-review text-sm text-ink/80 line-clamp-2 leading-relaxed">${escapeHTML(p.body)}</p>
+            </article>
+          `).join('');
+        }
+      }
+
+      // Render Letterboxd-style mini charts
+      renderHomeCharts(listened);
+    }
+
+    function renderHomeCharts(listened) {
+      // 1. Tier / Ratings Chart (F -> S)
+      const tierWrap = document.getElementById('chart-tiers');
+      const tierTotalEl = document.getElementById('chart-tier-total');
+      if (tierWrap && tierTotalEl) {
+        const orderedTiers = [...TIERS].reverse();
+        const counts = orderedTiers.map(t => ({
+          tier: t,
+          count: listened.filter(a => a.tier === t.key).length
+        }));
+        const maxTier = Math.max(1, ...counts.map(c => c.count));
+        tierTotalEl.textContent = listened.length;
+        tierWrap.innerHTML = counts.map(c => {
+          const heightPct = c.count > 0 ? Math.max(14, (c.count / maxTier) * 100) : 6;
+          return `
+            <div title="${c.tier.key}: ${c.count} album(s)" class="flex-1 h-full flex items-end group cursor-default">
+              <div class="w-full transition-opacity group-hover:opacity-100" style="height:${heightPct}%; background-color:${c.count > 0 ? c.tier.color : '#2a2a30'}; opacity:${c.count > 0 ? 0.78 : 0.45}; border-radius:2px 2px 0 0;"></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Decades Chart
+      const decWrap = document.getElementById('chart-decades');
+      const decTotalEl = document.getElementById('chart-decade-total');
+      const decLabelsEl = document.getElementById('chart-decade-labels');
+      if (decWrap && decTotalEl && decLabelsEl) {
+        const decadeCounts = new Map();
+        let withYear = 0;
+        listened.forEach(a => {
+          const y = Number(a.year);
+          if (!y || y < 1900) return;
+          const d = Math.floor(y / 10) * 10;
+          decadeCounts.set(d, (decadeCounts.get(d) || 0) + 1);
+          withYear += 1;
+        });
+        decTotalEl.textContent = withYear;
+
+        const minDec = decadeCounts.size > 0 ? Math.min(1960, ...decadeCounts.keys()) : 1960;
+        const maxDec = decadeCounts.size > 0 ? Math.max(2020, ...decadeCounts.keys()) : 2020;
+        const decades = [];
+        for (let d = minDec; d <= maxDec; d += 10) {
+          decades.push({ decade: d, count: decadeCounts.get(d) || 0 });
+        }
+        const maxDecCount = Math.max(1, ...decades.map(d => d.count));
+
+        decWrap.innerHTML = decades.map(d => {
+          const heightPct = d.count > 0 ? Math.max(14, (d.count / maxDecCount) * 100) : 6;
+          return `
+            <div title="${d.decade}s: ${d.count} album(s)" class="flex-1 h-full flex items-end group cursor-default">
+              <div class="w-full transition-colors group-hover:bg-ink" style="height:${heightPct}%; background-color:${d.count > 0 ? '#71717a' : '#2a2a30'}; border-radius:2px 2px 0 0;"></div>
+            </div>
+          `;
+        }).join('');
+
+        decLabelsEl.innerHTML = `<span>${minDec}s</span><span>${maxDec}s</span>`;
+      }
+    }
+
+    function exportData() {
+      const payload = { albums, journalPosts, submissions };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `arsiblancas-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported.');
+    }
+
+    function importData(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            albums = parsed;
+          } else {
+            if (Array.isArray(parsed.albums)) albums = parsed.albums;
+            if (Array.isArray(parsed.journalPosts)) journalPosts = parsed.journalPosts;
+            if (Array.isArray(parsed.submissions)) submissions = parsed.submissions;
+          }
+          saveData();
+          saveJournal();
+          saveInbox();
+          updateCounts();
+          switchTab(currentTab);
+          showToast('Backup imported.');
+        } catch (e) {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function switchTab(tab) {
+      if (tab !== 'detail') lastTab = currentTab;
+      currentTab = tab;
+
+      const views = ['home', 'library', 'watchlist', 'tierlist', 'artists', 'countries', 'journal', 'contact', 'detail'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tab);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-surfaceHover', isActive);
+        btn.classList.toggle('text-ink', isActive);
+        btn.classList.toggle('text-inkMuted', !isActive);
+      });
+
+      if (tab === 'home') renderHome();
+      if (tab === 'library') renderLibrary();
+      if (tab === 'watchlist') renderWatchlist();
+      if (tab === 'tierlist') renderTierList();
+      if (tab === 'artists') renderArtists();
+      if (tab === 'countries') renderCountries();
+      if (tab === 'journal') renderJournal();
+      if (tab === 'contact') renderInbox();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Library ---
+    function renderTierFilters() {
+      const wrap = document.getElementById('tier-filters');
+      if (!wrap) return;
+      const keys = ['ALL', ...TIERS.map(t => t.key)];
+      wrap.innerHTML = keys.map(k => `
+        <button onclick="setTierFilter('${k}')" class="px-2.5 py-1 text-xs border transition-colors ${activeTierFilter === k ? 'bg-ink text-[#0c0c0e] border-ink font-semibold' : 'bg-surface border-borderSubtle text-inkMuted hover:text-ink'}">
+          ${k === 'ALL' ? 'All' : k}
+        </button>
+      `).join('');
+    }
+
+    function setTierFilter(tier) {
+      activeTierFilter = tier;
+      renderTierFilters();
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const q = normalizeKey(document.getElementById('search-library')?.value || '');
+      const list = albums
+        .filter(a => a.status !== 'watchlist')
+        .filter(a => activeTierFilter === 'ALL' || a.tier === activeTierFilter)
+        .filter(a => !q || normalizeKey(a.title).includes(q) || normalizeKey(a.artist).includes(q))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const grid = document.getElementById('library-grid');
+      const empty = document.getElementById('library-empty');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(a => renderAlbumCard(a)).join('');
+    }
+
+    // --- Watchlist ---
+    function renderWatchlist() {
+      const list = albums
+        .filter(a => a.status === 'watchlist')
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const grid = document.getElementById('watchlist-grid');
+      const empty = document.getElementById('watchlist-empty');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(a => `
+        <div class="space-y-2">
+          ${renderAlbumCard(a)}
+          <button onclick="moveFromWatchlist('${a.id}')" class="w-full py-1.5 font-mono text-[11px] bg-surface hover:bg-surfaceHover border border-borderSubtle text-inkMuted hover:text-ink transition-colors">
+            Listened / Rate
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function moveFromWatchlist(id) {
+      openEditModal(id, 'listened');
+    }
+
+    // --- Tier List ---
+    function renderTierList() {
+      const listened = albums.filter(a => a.status !== 'watchlist');
+      const container = document.getElementById('tierlist-container');
+      const empty = document.getElementById('tierlist-empty');
+      if (listened.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      container.innerHTML = TIERS.map(t => {
+        const group = listened.filter(a => a.tier === t.key);
+        return `
+          <div class="flex border border-borderSubtle bg-surface min-h-[76px]">
+            <div class="w-14 sm:w-20 shrink-0 border-r flex flex-col items-center justify-center" style="background-color: ${t.bg}; border-right-color: ${t.border};">
+              <span class="font-mono text-base font-bold" style="color: ${t.color};">${t.key}</span>
+              <span class="font-mono text-[9px] text-inkMuted">${t.score}</span>
+            </div>
+            <div class="flex-1 p-2 flex flex-wrap gap-2 items-center">
+              ${group.length === 0
+                ? `<span class="font-mono text-[11px] text-inkMuted/40 px-2">—</span>`
+                : group.map(a => `
+                  <img onclick="openDetail('${a.id}')" title="${escapeHTML(a.title)} — ${escapeHTML(a.artist)}" src="${escapeHTML(a.cover || generatePlaceholderCover(a.title))}" onerror="this.src='${generatePlaceholderCover(a.title)}'" class="w-14 h-14 object-cover border border-borderSubtle hover:border-ink cursor-pointer transition-colors" />
+                `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- Top 100 Artists ---
+    function setArtistSort(mode) {
+      artistSortMode = mode;
+      renderArtists();
+    }
+
+    function renderArtists() {
+      const btnRatio = document.getElementById('sort-ratio');
+      const btnAvg = document.getElementById('sort-avg');
+      if (btnRatio && btnAvg) {
+        btnRatio.className = `px-3 py-1.5 border border-borderSubtle transition-colors ${artistSortMode === 'ratio' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-surface text-inkMuted hover:text-ink'}`;
+        btnAvg.className = `px-3 py-1.5 border border-borderSubtle transition-colors ${artistSortMode === 'avg' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-surface text-inkMuted hover:text-ink'}`;
+      }
+
+      const map = new Map();
+      albums.filter(a => a.status !== 'watchlist').forEach(a => {
+        const key = normalizeKey(a.artist);
+        if (!key) return;
+        if (!map.has(key)) {
+          map.set(key, { key, name: a.artist, albums: 0, liked: 0, total: 0, scoreSum: 0 });
+        }
+        const entry = map.get(key);
+        entry.albums += 1;
+        entry.liked += (a.songs || []).length;
+        entry.total += Number(a.trackCount) || 10;
+        entry.scoreSum += TIER_MAP[a.tier]?.score ?? 0;
+      });
+
+      const list = [...map.values()].map(e => ({
+        ...e,
+        ratio: e.total > 0 ? (e.liked / e.total) * 100 : 0,
+        avg: e.albums > 0 ? e.scoreSum / e.albums : 0
+      }));
+
+      list.sort((a, b) => artistSortMode === 'ratio'
+        ? (b.ratio - a.ratio) || (b.avg - a.avg)
+        : (b.avg - a.avg) || (b.ratio - a.ratio)
+      );
+
+      const top100 = list.slice(0, 100);
+      const tbody = document.getElementById('artists-tbody');
+      const empty = document.getElementById('artists-empty');
+      if (top100.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = top100.map((a, idx) => {
+        const rank = idx + 1;
+        const photo = artistPhotos[a.key] || '';
+        const bgStyle = (rank <= 3 && photo)
+          ? `style="background-image: linear-gradient(90deg, rgba(22,22,26,0.72), rgba(22,22,26,0.96)), url('${escapeHTML(photo)}'); background-size: cover; background-position: center;"`
+          : '';
+        const isSelected = selectedArtistKey === a.key;
+        return `
+          <tr onclick="selectArtist('${escapeHTML(a.key)}', '${escapeHTML(a.name)}')" ${bgStyle} class="cursor-pointer hover:bg-surfaceHover/60 transition-colors ${isSelected ? 'bg-surfaceHover/50' : ''}">
+            <td class="py-3.5 px-4 font-mono text-sm font-bold text-ink">${rank}</td>
+            <td class="py-3.5 px-4 font-semibold text-sm text-ink">${escapeHTML(a.name)}</td>
+            <td class="py-3.5 px-4 text-center font-mono text-xs text-inkMuted">${a.albums}</td>
+            <td class="py-3.5 px-4 text-center font-mono text-xs text-ink">${a.liked} <span class="text-inkMuted">/ ${a.total}</span></td>
+            <td class="py-3.5 px-4 font-mono text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-12 text-ink font-semibold">${a.ratio.toFixed(1)}%</span>
+                <div class="w-24 h-1 bg-bg border border-borderSubtle overflow-hidden">
+                  <div class="h-full bg-ink" style="width:${Math.min(100, a.ratio)}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs text-ink">${a.avg.toFixed(1)}<span class="text-inkMuted">/10</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      if (selectedArtistKey) {
+        const current = top100.find(a => a.key === selectedArtistKey);
+        if (current) renderSelectedArtistAlbums(current.key, current.name);
+        else clearSelectedArtist();
+      }
+
+      // Fetch missing artist photos for top 3
+      autoFetchArtistPhotos(top100.slice(0, 3));
+    }
+
+    function selectArtist(key, name) {
+      if (selectedArtistKey === key) {
+        clearSelectedArtist();
+        return;
+      }
+      selectedArtistKey = key;
+      renderArtists();
+      renderSelectedArtistAlbums(key, name);
+      document.getElementById('artist-albums-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderSelectedArtistAlbums(key, name) {
+      const section = document.getElementById('artist-albums-section');
+      const titleEl = document.getElementById('artist-albums-title');
+      const grid = document.getElementById('artist-albums-grid');
+      if (!section || !titleEl || !grid) return;
+
+      const matched = albums
+        .filter(a => a.status !== 'watchlist' && normalizeKey(a.artist) === key)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      titleEl.textContent = name;
+      grid.innerHTML = matched.map(a => renderAlbumCard(a)).join('');
+      section.classList.remove('hidden');
+    }
+
+    function clearSelectedArtist() {
+      selectedArtistKey = null;
+      const section = document.getElementById('artist-albums-section');
+      if (section) section.classList.add('hidden');
+      renderArtists();
+    }
+
+    // --- Top Countries ---
+    function renderCountries() {
+      const map = new Map();
+      albums.filter(a => a.status !== 'watchlist').forEach(a => {
+        const raw = (a.country || '').trim();
+        if (!raw) return;
+        const key = normalizeKey(raw);
+        if (!map.has(key)) {
+          map.set(key, { key, name: raw, albums: 0, liked: 0, total: 0, scoreSum: 0 });
+        }
+        const entry = map.get(key);
+        entry.albums += 1;
+        entry.liked += (a.songs || []).length;
+        entry.total += Number(a.trackCount) || 10;
+        entry.scoreSum += TIER_MAP[a.tier]?.score ?? 0;
+      });
+
+      const list = [...map.values()].map(e => ({
+        ...e,
+        ratio: e.total > 0 ? (e.liked / e.total) * 100 : 0,
+        avg: e.albums > 0 ? e.scoreSum / e.albums : 0
+      })).sort((a, b) => (b.ratio - a.ratio) || (b.avg - a.avg));
+
+      const tbody = document.getElementById('countries-tbody');
+      const empty = document.getElementById('countries-empty');
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = list.map((c, idx) => {
+        const rank = idx + 1;
+        const lowerEn = String(c.name || '').trim().toLowerCase();
+        const normName = normalizeKey(c.name).replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+        const iso = COUNTRY_CODE_MAP[lowerEn] || COUNTRY_CODE_MAP[normalizeKey(c.name)] || COUNTRY_CODE_MAP[normName] || '';
+        const flagUrl = (rank <= 3 && iso) ? `https://flagcdn.com/w160/${iso}.png` : '';
+        const bgStyle = flagUrl
+          ? `style="background-image: linear-gradient(90deg, rgba(22,22,26,0.45), rgba(22,22,26,0.96) 110px), url('${flagUrl}'); background-size: 96px auto; background-repeat: no-repeat; background-position: left center;"`
+          : '';
+        const isSelected = selectedCountryKey === c.key;
+        return `
+          <tr onclick="selectCountry('${escapeHTML(c.key)}', '${escapeHTML(c.name)}')" ${bgStyle} class="cursor-pointer hover:bg-surfaceHover/60 transition-colors ${isSelected ? 'bg-surfaceHover/50' : ''}">
+            <td class="py-3.5 px-4 font-mono text-sm font-bold text-ink">${rank}</td>
+            <td class="py-3.5 px-4 font-semibold text-sm text-ink">${escapeHTML(c.name)}</td>
+            <td class="py-3.5 px-4 text-center font-mono text-xs text-inkMuted">${c.albums}</td>
+            <td class="py-3.5 px-4 text-center font-mono text-xs text-ink">${c.liked} <span class="text-inkMuted">/ ${c.total}</span></td>
+            <td class="py-3.5 px-4 font-mono text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-12 text-ink font-semibold">${c.ratio.toFixed(1)}%</span>
+                <div class="w-24 h-1 bg-bg border border-borderSubtle overflow-hidden">
+                  <div class="h-full bg-ink" style="width:${Math.min(100, c.ratio)}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs text-ink">${c.avg.toFixed(1)}<span class="text-inkMuted">/10</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      if (selectedCountryKey) {
+        const current = list.find(c => c.key === selectedCountryKey);
+        if (current) renderSelectedCountryAlbums(current.key, current.name);
+        else clearSelectedCountry();
+      }
+    }
+
+    function selectCountry(key, name) {
+      if (selectedCountryKey === key) {
+        clearSelectedCountry();
+        return;
+      }
+      selectedCountryKey = key;
+      renderCountries();
+      renderSelectedCountryAlbums(key, name);
+      document.getElementById('country-albums-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderSelectedCountryAlbums(key, name) {
+      const section = document.getElementById('country-albums-section');
+      const titleEl = document.getElementById('country-albums-title');
+      const grid = document.getElementById('country-albums-grid');
+      if (!section || !titleEl || !grid) return;
+
+      const matched = albums
+        .filter(a => a.status !== 'watchlist' && normalizeKey(a.country) === key)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      titleEl.textContent = name;
+      grid.innerHTML = matched.map(a => renderAlbumCard(a)).join('');
+      section.classList.remove('hidden');
+    }
+
+    function clearSelectedCountry() {
+      selectedCountryKey = null;
+      const section = document.getElementById('country-albums-section');
+      if (section) section.classList.add('hidden');
+      renderCountries();
+    }
+
+    // --- Journal ---
+    function renderJournal() {
+      const list = document.getElementById('journal-list');
+      const empty = document.getElementById('journal-empty');
+      const sorted = [...journalPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (sorted.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      list.innerHTML = sorted.map(post => `
+        <article class="bg-surface border border-borderSubtle p-6 sm:p-8 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-dashed border-borderSubtle pb-3">
+            <div class="space-y-1">
+              <h3 class="text-lg sm:text-xl font-bold text-ink">${escapeHTML(post.title)}</h3>
+              <div class="flex items-center gap-2 text-[11px] font-mono text-inkMuted uppercase tracking-wider">
+                <span>${escapeHTML(post.date || '')}</span>
+                ${post.tag ? `<span>·</span><span>${escapeHTML(post.tag)}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openJournalModal('${post.id}')" class="px-2.5 py-1 text-xs border border-borderSubtle text-inkMuted hover:text-ink hover:bg-surfaceHover">Edit</button>
+              <button onclick="deleteJournalPost('${post.id}')" class="px-2.5 py-1 text-xs border border-borderSubtle text-inkMuted hover:text-red-400">Delete</button>
+            </div>
+          </div>
+          <div class="font-review text-base sm:text-lg text-ink/90 leading-8 whitespace-pre-line">${escapeHTML(post.body)}</div>
+        </article>
+      `).join('');
+    }
+
+    function openJournalModal(id = null) {
+      document.getElementById('journal-id').value = id || '';
+      if (id) {
+        const post = journalPosts.find(p => p.id === id);
+        if (!post) return;
+        document.getElementById('journal-modal-title').textContent = 'Edit Journal Post';
+        document.getElementById('journal-title').value = post.title || '';
+        document.getElementById('journal-tag').value = post.tag || '';
+        document.getElementById('journal-body').value = post.body || '';
+      } else {
+        document.getElementById('journal-modal-title').textContent = 'New Journal Post';
+        document.getElementById('journal-title').value = '';
+        document.getElementById('journal-tag').value = '';
+        document.getElementById('journal-body').value = '';
+      }
+      document.getElementById('modal-journal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function handleJournalSubmit(event) {
+      event.preventDefault();
+      const id = document.getElementById('journal-id').value;
+      const title = document.getElementById('journal-title').value.trim();
+      const tag = document.getElementById('journal-tag').value.trim();
+      const body = document.getElementById('journal-body').value.trim();
+      if (!title || !body) return;
+
+      if (id) {
+        const idx = journalPosts.findIndex(p => p.id === id);
+        if (idx !== -1) journalPosts[idx] = { ...journalPosts[idx], title, tag, body };
+        showToast('Post updated.');
+      } else {
+        journalPosts.push({
+          id: 'jrn-' + Date.now(),
+          title,
+          tag,
+          body,
+          date: new Date().toISOString().slice(0, 10),
+          createdAt: Date.now()
+        });
+        showToast('Post published.');
+      }
+      saveJournal();
+      closeModal('modal-journal');
+      if (currentTab === 'journal') renderJournal();
+      if (currentTab === 'home') renderHome();
+    }
+
+    function deleteJournalPost(id) {
+      journalPosts = journalPosts.filter(p => p.id !== id);
+      saveJournal();
+      showToast('Post deleted.');
+      if (currentTab === 'journal') renderJournal();
+      if (currentTab === 'home') renderHome();
+    }
+
+    // --- Contact & Visitor Submissions ---
+    function setSubmissionType(type) {
+      submissionType = type;
+      const btnRec = document.getElementById('sub-type-rec');
+      const btnMsg = document.getElementById('sub-type-msg');
+      const albumField = document.getElementById('sub-album-field');
+      if (btnRec && btnMsg) {
+        btnRec.className = `flex-1 py-2 border border-borderSubtle transition-colors ${type === 'rec' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-bg text-inkMuted'}`;
+        btnMsg.className = `flex-1 py-2 border border-borderSubtle transition-colors ${type === 'msg' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-bg text-inkMuted'}`;
+      }
+      if (albumField) albumField.classList.toggle('hidden', type !== 'rec');
+    }
+
+    function toggleAnonFields() {
+      const isAnon = document.getElementById('sub-anon')?.checked;
+      const wrap = document.getElementById('sub-identity-fields');
+      if (wrap) wrap.classList.toggle('hidden', isAnon);
+    }
+
+    function handleSubmissionSubmit(event) {
+      event.preventDefault();
+      const isAnon = document.getElementById('sub-anon')?.checked;
+      const name = isAnon ? '' : (document.getElementById('sub-name')?.value.trim() || '');
+      const contact = isAnon ? '' : (document.getElementById('sub-contact')?.value.trim() || '');
+      const album = submissionType === 'rec' ? (document.getElementById('sub-album')?.value.trim() || '') : '';
+      const message = document.getElementById('sub-message')?.value.trim() || '';
+      if (!message) return;
+
+      submissions.unshift({
+        id: 'sub-' + Date.now(),
+        type: submissionType,
+        anonymous: !!isAnon || (!name && !contact),
+        name: name || 'Anonymous',
+        contact,
+        album,
+        message,
+        date: new Date().toISOString().slice(0, 10),
+        createdAt: Date.now()
+      });
+      saveInbox();
+
+      document.getElementById('sub-name').value = '';
+      document.getElementById('sub-contact').value = '';
+      document.getElementById('sub-album').value = '';
+      document.getElementById('sub-message').value = '';
+      renderInbox();
+      showToast('Submission sent.');
+    }
+
+    function renderInbox() {
+      const list = document.getElementById('inbox-list');
+      const empty = document.getElementById('inbox-empty');
+      const count = document.getElementById('inbox-count');
+      if (count) count.textContent = `${submissions.length} item${submissions.length === 1 ? '' : 's'}`;
+      if (!list || !empty) return;
+      if (submissions.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      list.innerHTML = submissions.map(item => `
+        <article class="bg-surface border border-borderSubtle p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2 border-b border-dashed border-borderSubtle pb-2">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-inkMuted">
+              <span class="px-1.5 py-0.5 border border-borderSubtle text-ink">${item.type === 'rec' ? 'Album Rec' : 'Message'}</span>
+              <span>${escapeHTML(item.name)}</span>
+              ${item.contact ? `<span>· ${escapeHTML(item.contact)}</span>` : ''}
+              <span>· ${escapeHTML(item.date || '')}</span>
+            </div>
+            <button onclick="deleteSubmission('${item.id}')" class="text-[11px] font-mono text-inkMuted hover:text-red-400">Delete</button>
+          </div>
+          ${item.album ? `<p class="text-sm font-semibold text-ink">♫ ${escapeHTML(item.album)}</p>` : ''}
+          <p class="font-review text-base text-ink/90 leading-relaxed whitespace-pre-line">${escapeHTML(item.message)}</p>
+        </article>
+      `).join('');
+    }
+
+    function deleteSubmission(id) {
+      submissions = submissions.filter(s => s.id !== id);
+      saveInbox();
+      renderInbox();
+      showToast('Deleted.');
+    }
+
+    // --- Full-Page Detail View ---
+    function openDetail(id) {
+      const album = albums.find(a => a.id === id);
+      if (!album) return;
+      currentDetailId = id;
+
+      document.getElementById('detail-cover').src = album.cover || generatePlaceholderCover(album.title);
+      document.getElementById('detail-title').textContent = album.title;
+      document.getElementById('detail-meta').textContent = `${album.artist}${album.year ? ' · ' + album.year : ''}`;
+
+      const tierBadge = document.getElementById('detail-tier-badge');
+      tierBadge.textContent = album.status === 'watchlist' ? 'WATCHLIST' : `${album.tier || '—'} · ${TIER_MAP[album.tier]?.label || ''}`;
+
+      const cBadge = document.getElementById('detail-country-badge');
+      if (album.country) {
+        cBadge.textContent = album.country;
+        cBadge.classList.remove('hidden');
+      } else {
+        cBadge.classList.add('hidden');
+      }
+
+      const rDate = document.getElementById('detail-review-date');
+      if (album.reviewDate) {
+        rDate.textContent = `Written on: ${album.reviewDate}`;
+        rDate.classList.remove('hidden');
+      } else {
+        rDate.classList.add('hidden');
+      }
+
+      const liked = (album.songs || []).length;
+      const total = Number(album.trackCount) || 10;
+      const pct = total > 0 ? ((liked / total) * 100).toFixed(1) : '0.0';
+      const listens = getAlbumListens(album);
+      document.getElementById('detail-stats').textContent = `${liked} / ${total} liked (${pct}%) · Listened ${listens.length}x`;
+
+      const lWrap = document.getElementById('detail-listens-history');
+      lWrap.innerHTML = listens.map(d => `<span class="px-2 py-0.5 bg-surface border border-borderSubtle font-mono text-[10px] text-inkMuted">${escapeHTML(d)}</span>`).join('');
+
+      document.getElementById('detail-fav-btn').textContent = album.favorite ? '★ Favorited' : '☆ Favorite';
+
+      const songsSec = document.getElementById('detail-songs-section');
+      const songsList = document.getElementById('detail-songs-list');
+      const normSongs = (album.songs || []).map(normalizeSong);
+      if (normSongs.length === 0) {
+        songsSec.classList.add('hidden');
+      } else {
+        songsSec.classList.remove('hidden');
+        songsList.innerHTML = normSongs.map(s => `
+          <div class="pl-4 border-l border-borderSubtle space-y-1">
+            <h4 class="font-semibold text-sm text-ink">♪ ${escapeHTML(s.title)}</h4>
+            ${s.note ? `<p class="font-review text-base text-ink/85 leading-relaxed">${escapeHTML(s.note)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('detail-review-text').textContent = (album.review || '').trim() || 'No overall album thoughts written yet.';
+      switchTab('detail');
+    }
+
+    function toggleFavoriteFromDetail() {
+      const album = albums.find(a => a.id === currentDetailId);
+      if (!album) return;
+      if (!album.favorite) {
+        const count = albums.filter(a => a.favorite).length;
+        if (count >= 4) {
+          showToast('Max 4 favorites allowed.');
+          return;
+        }
+      }
+      album.favorite = !album.favorite;
+      saveData();
+      openDetail(album.id);
+      showToast(album.favorite ? 'Pinned to Top 4.' : 'Removed from Top 4.');
+    }
+
+    function openRelistenPrompt() {
+      document.getElementById('relisten-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('modal-relisten').classList.remove('hidden');
+    }
+
+    function confirmRelisten() {
+      const album = albums.find(a => a.id === currentDetailId);
+      const date = document.getElementById('relisten-date').value;
+      if (!album || !date) return;
+      if (!Array.isArray(album.listens)) album.listens = [];
+      album.listens.push(date);
+      saveData();
+      closeModal('modal-relisten');
+      openDetail(album.id);
+      showToast('Relisten logged.');
+    }
+
+    function openEditFromDetail() {
+      if (currentDetailId) openEditModal(currentDetailId);
+    }
+
+    function deleteFromDetail() {
+      if (!currentDetailId) return;
+      albums = albums.filter(a => a.id !== currentDetailId);
+      saveData();
+      updateCounts();
+      switchTab('library');
+      showToast('Album deleted.');
+    }
+
+    // --- Album Modal ---
+    function renderFormTierButtons() {
+      const wrap = document.getElementById('form-tier-buttons');
+      if (!wrap) return;
+      wrap.innerHTML = TIERS.map(t => `
+        <button type="button" onclick="setFormTier('${t.key}')" class="px-3 py-1.5 text-xs border transition-colors ${formTier === t.key ? 'bg-ink text-[#0c0c0e] border-ink font-bold' : 'bg-bg border-borderSubtle text-inkMuted hover:text-ink'}">
+          ${t.key}
+        </button>
+      `).join('');
+    }
+
+    function setFormTier(key) {
+      formTier = key;
+      renderFormTierButtons();
+    }
+
+    function setFormStatus(status) {
+      formStatus = status;
+      document.getElementById('status-btn-listened').className = `flex-1 py-2 border border-borderSubtle transition-colors ${status === 'listened' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-bg text-inkMuted'}`;
+      document.getElementById('status-btn-watchlist').className = `flex-1 py-2 border border-borderSubtle transition-colors ${status === 'watchlist' ? 'bg-ink text-[#0c0c0e] font-semibold' : 'bg-bg text-inkMuted'}`;
+      document.getElementById('form-tier-wrap').classList.toggle('hidden', status === 'watchlist');
+      document.getElementById('form-songs-wrap').classList.toggle('hidden', status === 'watchlist');
+      document.getElementById('form-review-wrap').classList.toggle('hidden', status === 'watchlist');
+    }
+
+    function renderFormSongs() {
+      const wrap = document.getElementById('form-songs-list');
+      wrap.innerHTML = formSongs.map((s, idx) => `
+        <div class="flex items-start justify-between gap-2 p-2 bg-bg border border-borderSubtle text-xs">
+          <div>
+            <p class="font-semibold text-ink">♪ ${escapeHTML(s.title)}</p>
+            ${s.note ? `<p class="font-review text-inkMuted mt-0.5">${escapeHTML(s.note)}</p>` : ''}
+          </div>
+          <button type="button" onclick="removeFormSong(${idx})" class="text-inkMuted hover:text-red-400 px-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addSongToForm() {
+      const tInput = document.getElementById('song-title-input');
+      const nInput = document.getElementById('song-note-input');
+      const title = tInput.value.trim();
+      if (!title) return;
+      formSongs.push({ title, note: nInput.value.trim() });
+      tInput.value = '';
+      nInput.value = '';
+      renderFormSongs();
+    }
+
+    function removeFormSong(idx) {
+      formSongs.splice(idx, 1);
+      renderFormSongs();
+    }
+
+    function openAddModal(defaultStatus = 'listened') {
+      document.getElementById('modal-album-title').textContent = 'Add Album';
+      document.getElementById('form-id').value = '';
+      document.getElementById('form-title').value = '';
+      document.getElementById('form-artist').value = '';
+      document.getElementById('form-year').value = '';
+      document.getElementById('form-track-count').value = '10';
+      document.getElementById('form-country').value = '';
+      document.getElementById('form-date').value = '';
+      document.getElementById('form-cover').value = '';
+      document.getElementById('form-review').value = '';
+      document.getElementById('itunes-results').classList.add('hidden');
+      formSongs = [];
+      formTier = 'A';
+      setFormStatus(defaultStatus);
+      renderFormTierButtons();
+      renderFormSongs();
+      document.getElementById('modal-album').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function openEditModal(id, forceStatus = null) {
+      const album = albums.find(a => a.id === id);
+      if (!album) return;
+      document.getElementById('modal-album-title').textContent = 'Edit Album';
+      document.getElementById('form-id').value = album.id;
+      document.getElementById('form-title').value = album.title || '';
+      document.getElementById('form-artist').value = album.artist || '';
+      document.getElementById('form-year').value = album.year || '';
+      document.getElementById('form-track-count').value = album.trackCount || 10;
+      document.getElementById('form-country').value = album.country || '';
+      document.getElementById('form-date').value = getAlbumListens(album)[0] || '';
+      document.getElementById('form-cover').value = album.cover || '';
+      document.getElementById('form-review').value = album.review || '';
+      document.getElementById('itunes-results').classList.add('hidden');
+      formSongs = (album.songs || []).map(normalizeSong);
+      formTier = album.tier || 'A';
+      setFormStatus(forceStatus || album.status || 'listened');
+      renderFormTierButtons();
+      renderFormSongs();
+      document.getElementById('modal-album').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function handleAlbumSubmit(event) {
+      event.preventDefault();
+      const id = document.getElementById('form-id').value;
+      const title = document.getElementById('form-title').value.trim();
+      const artist = document.getElementById('form-artist').value.trim();
+      const year = document.getElementById('form-year').value ? Number(document.getElementById('form-year').value) : null;
+      const trackCount = Math.max(1, Number(document.getElementById('form-track-count').value) || 10);
+      const country = document.getElementById('form-country').value.trim();
+      const listenDate = document.getElementById('form-date').value;
+      const cover = document.getElementById('form-cover').value.trim();
+      const review = document.getElementById('form-review').value.trim();
+
+      if (!title || !artist) return;
+
+      if (id) {
+        const idx = albums.findIndex(a => a.id === id);
+        if (idx !== -1) {
+          const prev = albums[idx];
+          const listens = listenDate && !getAlbumListens(prev).includes(listenDate)
+            ? [...getAlbumListens(prev), listenDate]
+            : getAlbumListens(prev);
+          albums[idx] = {
+            ...prev,
+            title, artist, year, trackCount, country, cover, review,
+            status: formStatus,
+            tier: formTier,
+            songs: [...formSongs],
+            listens,
+            reviewDate: review ? (prev.reviewDate || new Date().toISOString().slice(0, 10)) : prev.reviewDate
+          };
+        }
+        showToast('Album updated.');
+      } else {
+        albums.push({
+          id: 'alb-' + Date.now(),
+          title, artist, year, trackCount, country, cover, review,
+          status: formStatus,
+          tier: formTier,
+          songs: [...formSongs],
+          listens: listenDate ? [listenDate] : [],
+          reviewDate: review ? new Date().toISOString().slice(0, 10) : '',
+          favorite: false,
+          createdAt: Date.now()
+        });
+        showToast('Album saved.');
+      }
+
+      saveData();
+      updateCounts();
+      closeModal('modal-album');
+      if (id && currentTab === 'detail') openDetail(id);
+      else switchTab(formStatus === 'watchlist' ? 'watchlist' : 'library');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function handleBackdropClick(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    // --- External APIs (iTunes + Deezer JSONP + MusicBrainz) ---
+    function jsonpRequest(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'cb_' + Math.random().toString(36).slice(2, 10);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, 5000);
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          script.remove();
+        }
+        window[cbName] = data => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('JSONP error')); };
+        script.src = `${url}${url.includes('?') ? '&' : '?'}output=jsonp&callback=${cbName}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchAlbumCover(artist, title) {
+      // 1. iTunes
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artist + ' ' + title)}&entity=album&country=US&limit=3`);
+        if (res.ok) {
+          const data = await res.json();
+          const hit = (data.results || [])[0];
+          if (hit?.artworkUrl100) {
+            return {
+              cover: hit.artworkUrl100.replace('100x100bb', '600x600bb'),
+              trackCount: hit.trackCount || null
+            };
+          }
+        }
+      } catch (e) {}
+      // 2. Deezer JSONP fallback
+      try {
+        const data = await jsonpRequest(`https://api.deezer.com/search/album?q=${encodeURIComponent(artist + ' ' + title)}&limit=3`);
+        const hit = (data?.data || [])[0];
+        if (hit?.cover_xl || hit?.cover_big) {
+          return {
+            cover: hit.cover_xl || hit.cover_big,
+            trackCount: hit.nb_tracks || null
+          };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function refreshMissingCovers() {
+      const missing = albums.filter(a => !a.cover || a.cover.includes('placehold.co'));
+      if (missing.length === 0) return;
+      let updated = 0;
+      for (const a of missing) {
+        const result = await fetchAlbumCover(a.artist, a.title);
+        if (result?.cover) {
+          a.cover = result.cover;
+          if (!a.trackCount && result.trackCount) a.trackCount = result.trackCount;
+          updated++;
+        }
+        await delay(180);
+      }
+      if (updated > 0) {
+        saveData();
+        if (currentTab === 'home') renderHome();
+        if (currentTab === 'library') renderLibrary();
+        if (currentTab === 'tierlist') renderTierList();
+        showToast(`Fetched ${updated} album cover(s).`);
+      }
+    }
+
+    async function autoFetchArtistPhotos(list) {
+      let changed = false;
+      for (const a of list) {
+        if (artistPhotos[a.key]) continue;
+        try {
+          const data = await jsonpRequest(`https://api.deezer.com/search/artist?q=${encodeURIComponent(a.name)}&limit=1`);
+          const pic = data?.data?.[0]?.picture_xl || data?.data?.[0]?.picture_big;
+          if (pic) {
+            artistPhotos[a.key] = pic;
+            changed = true;
+          }
+        } catch (e) {}
+        await delay(150);
+      }
+      if (changed) {
+        saveArtistPhotos();
+        if (currentTab === 'artists') renderArtists();
+      }
+    }
+
+    async function searchITunes() {
+      const q = document.getElementById('itunes-query').value.trim();
+      const wrap = document.getElementById('itunes-results');
+      if (!q) return;
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = `<p class="text-xs text-inkMuted col-span-full">Searching...</p>`;
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&country=US&limit=6`);
+        const data = await res.json();
+        const items = data.results || [];
+        if (items.length === 0) {
+          wrap.innerHTML = `<p class="text-xs text-inkMuted col-span-full">No results found.</p>`;
+          return;
+        }
+        wrap.innerHTML = items.map(item => `
+          <button type="button" onclick='fillFromITunes(${JSON.stringify({
+            title: item.collectionName,
+            artist: item.artistName,
+            year: (item.releaseDate || '').slice(0, 4),
+            trackCount: item.trackCount || 10,
+            cover: (item.artworkUrl100 || '').replace('100x100bb', '600x600bb')
+          }).replace(/'/g, "&#39;")})' class="flex items-center gap-2 p-1.5 bg-surface hover:bg-surfaceHover border border-borderSubtle text-left">
+            <img src="${escapeHTML(item.artworkUrl60 || '')}" class="w-10 h-10 object-cover shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-ink truncate">${escapeHTML(item.collectionName)}</p>
+              <p class="text-[11px] text-inkMuted truncate">${escapeHTML(item.artistName)}</p>
+            </div>
+          </button>
+        `).join('');
+      } catch (e) {
+        wrap.innerHTML = `<p class="text-xs text-inkMuted col-span-full">Search failed.</p>`;
+      }
+    }
+
+    function fillFromITunes(item) {
+      document.getElementById('form-title').value = item.title || '';
+      document.getElementById('form-artist').value = item.artist || '';
+      document.getElementById('form-year').value = item.year || '';
+      document.getElementById('form-track-count').value = item.trackCount || 10;
+      document.getElementById('form-cover').value = item.cover || '';
+      document.getElementById('itunes-results').classList.add('hidden');
+      showToast('Filled from Apple Music.');
+    }
+
+    // --- Init ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      updateCounts();
+      renderTierFilters();
+      switchTab('home');
+      if (albums.some(a => !a.cover || a.cover.includes('placehold.co'))) {
+        refreshMissingCovers();
+      }
+    });
+  </script>
+</body>
+</html>
