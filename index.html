@@ -97,10 +97,8 @@
 <body class="min-h-screen flex flex-col bg-bg text-ink">
   <div class="side-watermark hidden sm:block">ARSIBLANCAS</div>
 
-  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden px-4 py-2.5 bg-surface border border-border rounded text-xs font-mono text-ink shadow-xl"></div>
 
-  <!-- Top Navigation -->
   <header class="sticky top-0 z-40 bg-bg/90 backdrop-blur border-b border-border">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 overflow-x-auto">
@@ -124,10 +122,7 @@
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-
-    <!-- HOME -->
     <section id="view-home" class="space-y-10">
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div class="flex items-center gap-8">
@@ -143,7 +138,6 @@
         <div class="font-mono text-[10px] tracking-[0.2em] text-inkMuted uppercase">Personal Music Log &amp; Archive</div>
       </div>
 
-      <!-- 01 Favorites -->
       <div>
         <div class="section-rule">
           <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">01 / Favorite Albums (Top 4)</span>
@@ -154,7 +148,6 @@
         </p>
       </div>
 
-      <!-- 02 Recent Listens -->
       <div>
         <div class="section-rule">
           <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">02 / Recent Listens</span>
@@ -166,7 +159,6 @@
         </p>
       </div>
 
-      <!-- 03 Recent Reviews -->
       <div>
         <div class="section-rule">
           <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">03 / Recent Reviews</span>
@@ -174,7 +166,6 @@
         <div id="home-reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- Mini Charts: Ratings & Decades -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-surface border border-border rounded p-4">
           <div class="flex items-center justify-between mb-3">
@@ -196,7 +187,6 @@
         </div>
       </div>
 
-      <!-- 04 Latest Journal -->
       <div>
         <div class="section-rule">
           <span class="font-mono text-[11px] tracking-[0.15em] uppercase text-ink">04 / Latest Journal</span>
@@ -209,7 +199,6 @@
       </div>
     </section>
 
-    <!-- ALBUMS -->
     <section id="view-albums" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-xl font-bold tracking-tight">Albums</h1>
@@ -218,20 +207,17 @@
       <div id="albums-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
     </section>
 
-    <!-- WATCHLIST -->
     <section id="view-watchlist" class="hidden space-y-6">
       <h1 class="text-xl font-bold tracking-tight">Watchlist</h1>
       <div id="watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
     </section>
 
-    <!-- TIER LIST -->
     <section id="view-tiers" class="hidden space-y-6">
       <h1 class="text-xl font-bold tracking-tight">Tier List</h1>
       <div id="tiers-container" class="space-y-3"></div>
       <p class="font-mono text-[11px] text-inkMuted pt-2">* NR = Not Rated</p>
     </section>
 
-    <!-- TOP 100 ARTISTS -->
     <section id="view-artists" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-xl font-bold tracking-tight">Top 100 Artists</h1>
@@ -264,7 +250,6 @@
       </div>
     </section>
 
-    <!-- TOP COUNTRIES -->
     <section id="view-countries" class="hidden space-y-6">
       <h1 class="text-xl font-bold tracking-tight">Top Countries</h1>
       <div class="bg-surface border border-border rounded overflow-x-auto">
@@ -284,7 +269,6 @@
       </div>
     </section>
 
-    <!-- JOURNAL LIST -->
     <section id="view-journal" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <h1 class="text-xl font-bold tracking-tight">Journal</h1>
@@ -293,7 +277,6 @@
       <div id="journal-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
-    <!-- JOURNAL DETAIL -->
     <section id="view-journal-detail" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="flex items-center justify-between">
         <button onclick="switchTab('journal')" class="font-mono text-xs text-inkMuted hover:text-ink">← Back to Journal</button>
@@ -322,7 +305,6 @@
       </article>
     </section>
 
-    <!-- ALBUM DETAIL PAGE (BLOG STYLE) -->
     <section id="view-album-detail" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="flex items-center justify-between gap-4">
         <button onclick="goBackFromAlbum()" class="font-mono text-xs text-inkMuted hover:text-ink">← Back</button>
@@ -358,7 +340,6 @@
       </article>
     </section>
 
-    <!-- CONTACT -->
     <section id="view-contact" class="hidden max-w-2xl mx-auto space-y-8">
       <div class="bg-surface border border-border rounded p-6 space-y-4">
         <h1 class="text-xl font-bold tracking-tight">Submit / Contact</h1>
@@ -379,7 +360,6 @@
         <button onclick="submitContact()" class="w-full py-2.5 bg-ink text-bg font-mono text-xs font-bold uppercase tracking-widest rounded hover:bg-zinc-200 transition">Send Submission</button>
       </div>
 
-      <!-- Admin-only Inbox -->
       <div class="admin-only hidden space-y-3">
         <div class="section-rule">
           <span class="font-mono text-xs uppercase tracking-widest">Inbox</span>
@@ -388,10 +368,8 @@
         <div id="inbox-list" class="space-y-3"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- Footer -->
   <footer class="border-t border-border mt-12">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between font-mono text-[11px] text-inkMuted">
       <div class="flex items-center gap-4">
@@ -410,7 +388,6 @@
         <button onclick="closeAlbumModal()" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
       </div>
 
-      <!-- Combined iTunes + Deezer Search -->
       <div class="space-y-2">
         <label class="font-mono text-[10px] tracking-widest uppercase text-inkMuted">Quick Fill from iTunes / Deezer</label>
         <div class="flex gap-2">
@@ -477,24 +454,6 @@
       </div>
 
       <div>
-        <label class="font-mono text-[10px] uppercase text-inkMuted">Overall Album Thoughts</label>
-        <textarea id="form-review" rows="3" class="input-field mt-1"></textarea>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeAlbumModal()" class="px-4 py-2 border border-border rounded font-mono text-xs text-inkMuted hover:text-ink">Cancel</button>
-        <button onclick="saveAlbum()" class="px-5 py-2 bg-ink text-bg rounded font-mono text-xs font-bold hover:bg-zinc-200">Save Album</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: ALBUM DETAIL -->
-  <div id="modal-detail" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface border border-border rounded w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
-      <div class="flex items-start justify-between gap-4">
-        <div class="flex gap-4">
-          <img id="detail-cover" src="" alt="" class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded border border-border bg-bg shrink-0" />
-          <div>
         <label class="font-mono text-[10px] uppercase text-inkMuted">Overall Album Thoughts (use ## Subheading, ### Small heading, ![caption](url))</label>
         <textarea id="form-review" rows="6" placeholder="Write your full review here... Use ## for subheadings." class="input-field mt-1"></textarea>
       </div>
@@ -542,14 +501,12 @@
   </div>
 
   <script>
-    // --- SUPABASE ---
     const SUPABASE_URL = 'https://joawvzlzvksdfyuymbjq.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_vHN4I-qCe7gO61YAI5atDg_Wffgf5a5';
     const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    // --- CONSTANTS ---
     const TIERS = [
       { id: 'S',  score: 10,   color: '#eab308', bg: 'rgba(234,179,8,0.16)',   border: 'rgba(234,179,8,0.45)' },
       { id: 'A+', score: 9,    color: '#22c55e', bg: 'rgba(34,197,94,0.16)',   border: 'rgba(34,197,94,0.45)' },
@@ -608,7 +565,6 @@
       artistPhotos: {}
     };
 
-    // --- STATE ---
     let albums = [];
     let journalPosts = [];
     let artistPhotos = {};
@@ -627,7 +583,6 @@
     let subType = 'rec';
     let lastSearchResults = [];
 
-    // --- HELPERS ---
     function escapeHTML(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
@@ -665,7 +620,6 @@
       artistPhotos = {};
     }
 
-    // --- SUPABASE SYNC ---
     async function loadFromSupabase() {
       if (!supabaseClient) return;
       try {
@@ -695,7 +649,6 @@
       } catch (e) {}
     }
 
-    // --- AUTH ---
     function applyAdminUI() {
       document.querySelectorAll('.admin-only').forEach(el => {
         el.classList.toggle('hidden', !isAdmin);
@@ -734,7 +687,6 @@
       showToast('Signed out');
     }
 
-    // --- NAVIGATION ---
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
@@ -751,7 +703,6 @@
       switchTab(previousTab || 'albums');
     }
 
-    // --- JSONP HELPER FOR DEEZER ---
     function jsonp(url) {
       return new Promise((resolve) => {
         const cb = 'dz_cb_' + Math.random().toString(36).slice(2);
@@ -833,7 +784,6 @@
       document.getElementById('form-cover').value = r.cover || '';
       document.getElementById('api-search-results').innerHTML = '';
 
-      // Auto-fetch tracklist
       let tracks = [];
       if (r.source === 'deezer') {
         const d = await jsonp(`https://api.deezer.com/album/${r.id}`);
@@ -884,7 +834,6 @@
       }
     }
 
-    // --- RENDERING ---
     function renderAlbumCard(a) {
       const t = TIER_MAP[a.tier] || TIER_MAP.NR;
       const cover = a.cover || 'https://placehold.co/400x400/141418/52525b?text=NO+COVER';
@@ -1108,7 +1057,6 @@
       }).join('');
     }
 
-    // --- JOURNAL ---
     function getLikedJournalIds() {
       try { return JSON.parse(localStorage.getItem('arsiblancas_liked_journal') || '[]'); } catch (e) { return []; }
     }
@@ -1223,7 +1171,6 @@
       showToast('Post deleted');
     }
 
-    // --- CONTACT & INBOX ---
     function setSubmissionType(t) {
       subType = t;
       document.getElementById('sub-type-rec').className = t === 'rec' ? 'py-2 font-mono text-xs rounded bg-ink text-bg font-bold' : 'py-2 font-mono text-xs rounded border border-border text-inkMuted';
@@ -1275,7 +1222,6 @@
       renderInbox();
     }
 
-    // --- ALBUM MODAL & CRUD ---
     function setFormStatus(s) {
       formStatus = s;
       document.getElementById('status-btn-listened').className = s === 'listened' ? 'py-2 font-mono text-xs rounded bg-ink text-bg font-bold' : 'py-2 font-mono text-xs rounded border border-border text-inkMuted';
@@ -1416,7 +1362,6 @@
       showToast('Album deleted');
     }
 
-    // --- INIT ---
     window.onload = async function () {
       loadLocal();
       renderAll();
