@@ -63,16 +63,19 @@
     .admin-only.hidden { display: none !important; }
     .nav-btn {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.08em;
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 6px 10px;
+      padding: 5px 8px;
       color: #9ca3af;
       border-radius: 4px;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
     .nav-btn:hover { color: #f4f4f5; background: rgba(255,255,255,0.04); }
     .nav-btn.active { color: #f4f4f5; background: #1c1c22; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .input-field {
       width: 100%;
       background: #0c0c0e;
@@ -169,13 +172,14 @@
 
   <!-- Top Navigation -->
   <header class="sticky top-0 z-40 bg-bg/90 backdrop-blur border-b border-border">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 overflow-x-auto">
-        <button onclick="switchTab('home')" class="font-mono font-bold text-sm tracking-[0.22em] text-ink shrink-0">arsiblancas</button>
-        <nav class="flex items-center gap-1 shrink-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 overflow-x-auto no-scrollbar min-w-0 flex-1">
+        <button onclick="switchTab('home')" class="font-mono font-bold text-sm tracking-[0.18em] text-ink shrink-0">arsiblancas</button>
+        <nav class="flex items-center gap-0.5 sm:gap-1 shrink-0">
           <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Home</button>
           <button class="nav-btn" data-tab="albums" onclick="switchTab('albums')">Albums <span id="nav-count-albums" class="text-[10px] text-inkMuted ml-0.5">0</span></button>
           <button class="nav-btn" data-tab="watchlist" onclick="switchTab('watchlist')">Watchlist <span id="nav-count-watchlist" class="text-[10px] text-inkMuted ml-0.5">0</span></button>
+          <button class="nav-btn" data-tab="lists" onclick="switchTab('lists')">Lists <span id="nav-count-lists" class="text-[10px] text-inkMuted ml-0.5">0</span></button>
           <button class="nav-btn" data-tab="tiers" onclick="switchTab('tiers')">Tier List</button>
           <button class="nav-btn" data-tab="artists" onclick="switchTab('artists')">Top 100 Artists</button>
           <button class="nav-btn" data-tab="countries" onclick="switchTab('countries')">Top Countries</button>
@@ -183,10 +187,18 @@
           <button class="nav-btn" data-tab="contact" onclick="switchTab('contact')">Contact</button>
         </nav>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="refreshMissingCovers()" class="admin-only hidden px-2.5 py-1.5 border border-border rounded text-[11px] font-mono text-inkMuted hover:text-ink hover:bg-surfaceHover transition">Refresh Covers</button>
-        <button onclick="openAddModal()" class="admin-only hidden px-3 py-1.5 bg-ink text-bg rounded text-[11px] font-mono font-bold hover:bg-zinc-200 transition">+ Add Album</button>
-        <button onclick="adminSignOut()" class="admin-only hidden px-2.5 py-1.5 border border-border rounded text-[11px] font-mono text-inkMuted hover:text-red-400 transition">Sign Out</button>
+    </div>
+    <!-- Dedicated slim Admin Bar (prevents nav tabs from getting clipped on laptops) -->
+    <div class="admin-only hidden border-t border-border/70 bg-surface/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-inkMuted">Admin Studio</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="refreshMissingCovers()" class="px-2.5 py-1 border border-border rounded text-[11px] font-mono text-inkMuted hover:text-ink hover:bg-surfaceHover transition">Refresh Covers</button>
+          <button onclick="openAddModal()" class="px-3 py-1 bg-ink text-bg rounded text-[11px] font-mono font-bold hover:bg-zinc-200 transition">+ Add Album</button>
+          <button onclick="openListEditor()" class="px-3 py-1 border border-zinc-500 text-ink rounded text-[11px] font-mono font-bold hover:bg-surfaceHover transition">+ New List</button>
+          <button onclick="openJournalModal()" class="px-3 py-1 border border-border text-ink rounded text-[11px] font-mono hover:bg-surfaceHover transition">+ New Post</button>
+          <button onclick="adminSignOut()" class="px-2.5 py-1 border border-border rounded text-[11px] font-mono text-inkMuted hover:text-red-400 transition">Sign Out</button>
+        </div>
       </div>
     </div>
   </header>
@@ -279,8 +291,14 @@
     <!-- ALBUMS -->
     <section id="view-albums" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-xl font-bold tracking-tight">Albums</h1>
-        <input id="search-albums" oninput="renderAlbums()" type="text" placeholder="Search title, artist, country..." class="input-field max-w-xs" />
+        <div class="space-y-0.5">
+          <h1 class="text-xl font-bold tracking-tight">Albums</h1>
+          <p id="albums-sort-label" class="font-mono text-[10px] uppercase tracking-widest text-inkMuted">Sorted by release date · newest first</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button id="albums-sort-toggle" type="button" onclick="toggleAlbumSortDir()" class="px-3 py-2 border border-border bg-surface rounded font-mono text-[11px] text-inkMuted hover:text-ink hover:bg-surfaceHover transition shrink-0">Release Date ↓</button>
+          <input id="search-albums" oninput="renderAlbums()" type="text" placeholder="Search title, artist, country..." class="input-field sm:w-64" />
+        </div>
       </div>
       <div id="albums-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
     </section>
@@ -289,6 +307,144 @@
     <section id="view-watchlist" class="hidden space-y-6">
       <h1 class="text-xl font-bold tracking-tight">Watchlist</h1>
       <div id="watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- LISTS -->
+    <section id="view-lists" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-0.5">
+          <h1 class="text-xl font-bold tracking-tight">Lists</h1>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-inkMuted">Curated collections, scenes &amp; moods</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <input id="search-lists" oninput="renderLists()" type="text" placeholder="Search lists or albums inside..." class="input-field sm:w-64" />
+          <button onclick="openListEditor()" class="admin-only hidden px-3 py-2 bg-ink text-bg rounded text-[11px] font-mono font-bold hover:bg-zinc-200 transition shrink-0">+ New List</button>
+        </div>
+      </div>
+      <div id="lists-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <p id="lists-empty" class="hidden text-xs italic text-inkMuted text-center py-10 border border-dashed border-border rounded">
+        No lists yet. Create a curated album list (e.g. Türkçe Punk, Late Night Drives, 90s Alt).
+      </p>
+    </section>
+
+    <!-- LIST DETAIL -->
+    <section id="view-list-detail" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="switchTab('lists')" class="font-mono text-xs text-inkMuted hover:text-ink">← Back to Lists</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyEntityQuote('list', currentListId)" class="px-2.5 py-1 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink hover:bg-surfaceHover transition">❝ Copy Quote</button>
+          <button onclick="editCurrentList()" class="admin-only hidden px-2.5 py-1 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink">Edit List</button>
+          <button onclick="deleteCurrentList()" class="admin-only hidden px-2.5 py-1 border border-border rounded font-mono text-[11px] text-red-400 hover:bg-red-500/10">Delete</button>
+        </div>
+      </div>
+      <article id="ldetail-article-content" class="bg-surface border border-border rounded overflow-hidden"></article>
+      <div id="ldetail-backlinks" class="hidden bg-surface border border-border rounded p-5 space-y-3"></div>
+    </section>
+
+    <!-- FULL-PAGE LIST EDITOR -->
+    <section id="view-list-editor" class="hidden space-y-6">
+      <!-- Sticky Editor Action Bar -->
+      <div class="sticky top-14 z-30 bg-bg/95 backdrop-blur border-b border-border -mx-4 sm:-mx-6 px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="closeListEditor()" class="font-mono text-xs text-inkMuted hover:text-ink transition">← Cancel</button>
+            <span class="text-border">|</span>
+            <span id="list-editor-heading-label" class="font-mono text-xs uppercase tracking-widest text-ink font-bold">New List</span>
+          </div>
+
+          <div class="flex items-center border border-border rounded overflow-hidden bg-surface">
+            <button type="button" id="lmode-btn-write" onclick="setListEditorMode('write')" class="mode-btn active">Write</button>
+            <button type="button" id="lmode-btn-split" onclick="setListEditorMode('split')" class="mode-btn hidden lg:inline-block">Split</button>
+            <button type="button" id="lmode-btn-preview" onclick="setListEditorMode('preview')" class="mode-btn">Preview</button>
+          </div>
+
+          <button type="button" onclick="saveList()" class="px-4 py-1.5 bg-ink text-bg rounded font-mono text-xs font-bold hover:bg-zinc-200 transition">Save List</button>
+        </div>
+      </div>
+
+      <!-- Write / Split / Preview Grid -->
+      <div id="list-editor-layout-grid" class="max-w-4xl mx-auto grid grid-cols-1 gap-8 items-start">
+
+        <!-- WRITE PANE -->
+        <div id="list-editor-write-pane" class="space-y-8 min-w-0">
+
+          <!-- List Meta Sheet -->
+          <div class="bg-surface border border-border rounded p-6 sm:p-8 space-y-5">
+            <input id="lform-title" type="text" placeholder="List Title (e.g. Türkçe Punk) *" oninput="scheduleListPreviewUpdate()" class="w-full bg-transparent border-b border-border focus:border-zinc-500 text-2xl sm:text-3xl font-bold text-ink placeholder:text-zinc-600 pb-2 outline-none" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="font-mono text-[10px] uppercase text-inkMuted">Tag</label>
+                <input id="lform-tag" type="text" placeholder="Scene, Genre, Essential..." oninput="scheduleListPreviewUpdate()" class="input-field mt-1" />
+              </div>
+              <div>
+                <label class="font-mono text-[10px] uppercase text-inkMuted">Date</label>
+                <input id="lform-date" type="date" oninput="scheduleListPreviewUpdate()" class="input-field mt-1" />
+              </div>
+              <label class="flex items-center justify-between gap-3 px-3 py-2 bg-bg border border-border rounded cursor-pointer">
+                <span class="font-mono text-[11px] text-inkMuted uppercase tracking-wider">Ranked (1, 2, 3...)</span>
+                <input id="lform-ranked" type="checkbox" onchange="listFormRanked = this.checked; renderListFormItems(); scheduleListPreviewUpdate();" class="accent-white" />
+              </label>
+            </div>
+          </div>
+
+          <!-- List Intro / Essay -->
+          <div class="bg-surface border border-border rounded p-6 sm:p-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-border pb-3">
+              <div>
+                <h2 class="font-mono text-xs uppercase tracking-[0.18em] text-ink font-bold">List Notes / Essay</h2>
+                <p class="font-mono text-[10px] text-inkMuted mt-0.5">Describe the list, add context, or quote any Journal post.</p>
+              </div>
+              <span id="list-desc-wordcount" class="font-mono text-[10px] text-inkMuted">0 words</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="insertMarkdownSnippet('lform-desc', '## ', '', 'Heading')" class="toolbar-btn">## Heading</button>
+              <button type="button" onclick="insertMarkdownSnippet('lform-desc', '### ', '', 'Subheading')" class="toolbar-btn">### Subheading</button>
+              <button type="button" onclick="insertMarkdownSnippet('lform-desc', '**', '**', 'bold')" class="toolbar-btn">**Bold**</button>
+              <button type="button" onclick="insertMarkdownSnippet('lform-desc', '*', '*', 'italic')" class="toolbar-btn">*Italic*</button>
+              <button type="button" onclick="insertMarkdownSnippet('lform-desc', '> ', '', 'quote')" class="toolbar-btn">&gt; Quote</button>
+              <button type="button" onclick="openImageInserter('lform-desc')" class="toolbar-btn">+ Image</button>
+              <button type="button" onclick="openQuotePicker('lform-desc')" class="toolbar-btn border-zinc-600 text-zinc-200">+ Quote</button>
+            </div>
+
+            <textarea id="lform-desc" rows="6" oninput="autoResizeTextarea(this); updateListEditorStats(); scheduleListPreviewUpdate();" placeholder="Why do these albums belong together? You can also click + Quote to embed a Journal post, another List, or an Album." class="editor-textarea min-h-[160px] bg-bg/60 border border-border/70"></textarea>
+          </div>
+
+          <!-- Album Picker & Curated Items -->
+          <div class="bg-surface border border-border rounded p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-border pb-4">
+              <div>
+                <h2 class="font-mono text-xs uppercase tracking-[0.18em] text-ink font-bold">Albums in This List</h2>
+                <p class="text-xs text-inkMuted mt-1">Pick albums from your archive (listened or watchlist) and optionally add a note explaining each choice.</p>
+              </div>
+              <span id="list-editor-count" class="font-mono text-[11px] text-inkMuted">0 albums</span>
+            </div>
+
+            <div class="space-y-3">
+              <input id="list-album-picker-search" type="text" oninput="renderListAlbumPicker()" placeholder="Search your archive to add albums..." class="input-field" />
+              <div id="list-album-picker-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div id="list-form-items" class="space-y-4"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 pt-2 pb-6">
+            <button type="button" onclick="closeListEditor()" class="px-4 py-2.5 border border-border rounded font-mono text-xs text-inkMuted hover:text-ink transition">← Cancel</button>
+            <button type="button" onclick="saveList()" class="px-6 py-2.5 bg-ink text-bg rounded font-mono text-xs font-bold uppercase tracking-wider hover:bg-zinc-200 transition">Save List</button>
+          </div>
+        </div>
+
+        <!-- LIVE PREVIEW PANE -->
+        <div id="list-editor-preview-pane" class="hidden min-w-0">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-inkMuted mb-3 flex items-center justify-between">
+            <span>Live List Preview</span>
+            <span>Exact layout as published</span>
+          </div>
+          <article id="list-editor-preview-content" class="bg-surface border border-border rounded overflow-hidden"></article>
+        </div>
+
+      </div>
     </section>
 
     <!-- TIER LIST -->
@@ -363,7 +519,7 @@
     <!-- JOURNAL DETAIL -->
     <section id="view-journal-detail" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="flex items-center justify-between">
-        <button onclick="switchTab('journal')" class="font-mono text-xs text-inkMuted hover:text-ink">← Back to Journal</button>
+        <button onclick="goBackFromJournal()" class="font-mono text-xs text-inkMuted hover:text-ink">← Back</button>
         <div class="flex items-center gap-2">
           <button id="detail-edit-post-btn" onclick="editCurrentJournal()" class="admin-only hidden px-2.5 py-1 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink">Edit</button>
           <button id="detail-del-post-btn" onclick="deleteCurrentJournal()" class="admin-only hidden px-2.5 py-1 border border-border rounded font-mono text-[11px] text-red-400 hover:bg-red-500/10">Delete</button>
@@ -379,14 +535,18 @@
           </div>
           <h1 id="jdetail-title" class="text-2xl sm:text-3xl font-bold leading-tight"></h1>
           <div id="jdetail-body" class="text-sm sm:text-[15px] leading-relaxed text-zinc-300 space-y-4"></div>
-          <div class="pt-4 border-t border-border flex items-center gap-3">
+          <div class="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
             <button onclick="toggleJournalLike(currentJournalId)" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded font-mono text-xs hover:bg-surfaceHover transition">
               <span id="jdetail-like-icon">♡</span>
               <span id="jdetail-like-count"></span>
             </button>
+            <button type="button" onclick="copyEntityQuote('journal', currentJournalId)" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded font-mono text-xs text-inkMuted hover:text-ink hover:bg-surfaceHover transition">
+              <span>❝ Copy Quote</span>
+            </button>
           </div>
         </div>
       </article>
+      <div id="jdetail-backlinks" class="hidden bg-surface border border-border rounded p-5 space-y-3"></div>
     </section>
 
     <!-- ALBUM DETAIL PAGE (BLOG STYLE) -->
@@ -526,9 +686,10 @@
               <button type="button" onclick="insertMarkdownSnippet('form-review', '*', '*', 'italic')" class="toolbar-btn">*Italic*</button>
               <button type="button" onclick="insertMarkdownSnippet('form-review', '> ', '', 'quote')" class="toolbar-btn">&gt; Quote</button>
               <button type="button" onclick="openImageInserter('form-review')" class="toolbar-btn">+ Image</button>
+              <button type="button" onclick="openQuotePicker('form-review')" class="toolbar-btn border-zinc-600 text-zinc-200">+ Quote</button>
             </div>
 
-            <textarea id="form-review" rows="10" oninput="autoResizeTextarea(this); updateEditorStats(); schedulePreviewUpdate();" placeholder="Write your full album review here...&#10;&#10;Use ## for major sections, ### for subheadings, > for quotes, or + Image to embed photos inline." class="editor-textarea min-h-[280px] bg-bg/60 border border-border/70"></textarea>
+            <textarea id="form-review" rows="10" oninput="autoResizeTextarea(this); updateEditorStats(); schedulePreviewUpdate();" placeholder="Write your full album review here...&#10;&#10;Use ## for major sections, ### for subheadings, > for quotes, + Image for photos, or + Quote to embed a Journal post or List." class="editor-textarea min-h-[280px] bg-bg/60 border border-border/70"></textarea>
           </div>
 
           <!-- Track-by-Track Subheadings & Long-Form Essays -->
@@ -604,10 +765,8 @@
         <div id="inbox-list" class="space-y-3"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- Footer -->
   <footer class="border-t border-border mt-12">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between font-mono text-[11px] text-inkMuted">
       <div class="flex items-center gap-4">
@@ -618,23 +777,57 @@
     </div>
   </footer>
 
-  <!-- INLINE IMAGE INSERT BAR (NO browser prompt) -->
-  <div id="inline-image-bar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] hidden w-[92vw] max-w-xl bg-surface border border-zinc-600 rounded p-4 shadow-2xl space-y-3">
-    <div class="flex items-center justify-between">
-      <span class="font-mono text-[11px] uppercase tracking-widest text-ink font-bold">Embed Image</span>
-      <button type="button" onclick="closeImageInserter()" class="text-inkMuted hover:text-ink text-lg leading-none">×</button>
+  <!-- MODAL: INLINE IMAGE INSERTER -->
+  <div id="inline-image-bar" class="fixed inset-0 z-[95] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-zinc-600 rounded w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-mono text-xs uppercase tracking-widest text-ink font-bold">Insert Image</h2>
+        <button type="button" onclick="closeImageInserter()" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
+      </div>
+      <div class="space-y-2.5">
+        <div>
+          <label for="img-insert-url" class="font-mono text-[10px] uppercase text-inkMuted">Image URL *</label>
+          <input id="img-insert-url" type="url" placeholder="https://..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmImageInsert();}" class="input-field mt-1" />
+        </div>
+        <div>
+          <label for="img-insert-caption" class="font-mono text-[10px] uppercase text-inkMuted">Caption (optional)</label>
+          <input id="img-insert-caption" type="text" placeholder="Describe the photo..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmImageInsert();}" class="input-field mt-1" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeImageInserter()" class="px-3.5 py-1.5 border border-border rounded font-mono text-xs text-inkMuted hover:text-ink">Cancel</button>
+        <button type="button" onclick="confirmImageInsert()" class="px-4 py-1.5 bg-ink text-bg rounded font-mono text-xs font-bold hover:bg-zinc-200">Insert</button>
+      </div>
     </div>
-    <input id="img-insert-url" type="text" placeholder="https://image-url.jpg" class="input-field" />
-    <input id="img-insert-caption" type="text" placeholder="Caption (optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmImageInsert();}" class="input-field" />
-    <div class="flex justify-end gap-2">
-      <button type="button" onclick="closeImageInserter()" class="px-3 py-1.5 border border-border rounded font-mono text-[11px] text-inkMuted hover:text-ink">Cancel</button>
-      <button type="button" onclick="confirmImageInsert()" class="px-4 py-1.5 bg-ink text-bg rounded font-mono text-[11px] font-bold hover:bg-zinc-200">Insert</button>
+  </div>
+
+  <!-- MODAL: QUOTE / EMBED PICKER (Journal, List, Album) -->
+  <div id="modal-quote-picker" class="fixed inset-0 z-[95] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-zinc-600 rounded w-full max-w-xl max-h-[85vh] flex flex-col p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-mono text-xs uppercase tracking-widest text-ink font-bold">Quote / Embed Entry</h2>
+          <p class="font-mono text-[10px] text-inkMuted mt-0.5">Select a Journal post, List, or Album to reference as a quote card.</p>
+        </div>
+        <button type="button" onclick="closeQuotePicker()" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 border border-border rounded p-1 bg-bg">
+        <button type="button" id="qtab-journal" onclick="setQuotePickerTab('journal')" class="py-1.5 rounded font-mono text-[11px] bg-ink text-bg font-bold">Journal</button>
+        <button type="button" id="qtab-list" onclick="setQuotePickerTab('list')" class="py-1.5 rounded font-mono text-[11px] text-inkMuted hover:text-ink">Lists</button>
+        <button type="button" id="qtab-album" onclick="setQuotePickerTab('album')" class="py-1.5 rounded font-mono text-[11px] text-inkMuted hover:text-ink">Albums</button>
+      </div>
+      <input id="quote-picker-search" type="text" oninput="renderQuotePickerItems()" placeholder="Search entries..." class="input-field" />
+      <div id="quote-picker-list" class="space-y-2 overflow-y-auto flex-1 min-h-[140px] max-h-60 pr-1"></div>
+      <div class="space-y-1.5 pt-2 border-t border-border">
+        <label for="quote-picker-excerpt" class="font-mono text-[10px] uppercase text-inkMuted">Optional quoted sentence / custom note</label>
+        <textarea id="quote-picker-excerpt" rows="2" placeholder="Leave blank to use the entry's auto-excerpt..." class="input-field"></textarea>
+      </div>
     </div>
   </div>
 
   <!-- MODAL: JOURNAL ADD/EDIT -->
   <div id="modal-journal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface border border-border rounded w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
+    <div class="bg-surface border border-border rounded w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="font-bold text-lg">Journal Post</h2>
         <button onclick="document.getElementById('modal-journal').classList.add('hidden')" class="text-inkMuted hover:text-ink text-xl leading-none">×</button>
@@ -645,7 +838,14 @@
         <input id="jform-date" type="date" class="input-field" />
       </div>
       <input id="jform-cover" type="text" placeholder="Cover Image URL (optional)" class="input-field" />
-      <textarea id="jform-body" rows="8" placeholder="Write your post... Use ![caption](https://image-url) to embed images inline." class="input-field"></textarea>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="insertMarkdownSnippet('jform-body', '## ', '', 'Heading')" class="toolbar-btn">## Heading</button>
+        <button type="button" onclick="insertMarkdownSnippet('jform-body', '**', '**', 'bold')" class="toolbar-btn">**Bold**</button>
+        <button type="button" onclick="insertMarkdownSnippet('jform-body', '> ', '', 'quote')" class="toolbar-btn">&gt; Quote</button>
+        <button type="button" onclick="openImageInserter('jform-body')" class="toolbar-btn">+ Image</button>
+        <button type="button" onclick="openQuotePicker('jform-body')" class="toolbar-btn border-zinc-600 text-zinc-200">+ Quote</button>
+      </div>
+      <textarea id="jform-body" rows="10" placeholder="Write your post... Use ![caption](https://image-url) for images or + Quote to reference a List, Album, or another Journal post." class="input-field"></textarea>
       <div class="flex justify-end gap-2">
         <button onclick="document.getElementById('modal-journal').classList.add('hidden')" class="px-4 py-2 border border-border rounded font-mono text-xs text-inkMuted">Cancel</button>
         <button onclick="saveJournalPost()" class="px-5 py-2 bg-ink text-bg rounded font-mono text-xs font-bold">Publish</button>
@@ -742,23 +942,37 @@
     // --- STATE ---
     let albums = [];
     let journalPosts = [];
+    let lists = [];
     let artistPhotos = {};
     let submissions = [];
     let isAdmin = false;
     let currentTab = 'home';
     let previousTab = 'albums';
+    let albumReturnTab = 'albums';
+    let journalReturnTab = 'journal';
     let artistSort = 'ratio';
+    let albumSortDir = 'desc'; // 'desc' = newest release first, 'asc' = oldest release first
     let editingAlbumId = null;
     let editingJournalId = null;
+    let editingListId = null;
     let currentDetailId = null;
     let currentJournalId = null;
+    let currentListId = null;
     let formStatus = 'listened';
     let formTier = 'A';
     let formFavorite = false;
+    let formReleaseDate = '';
     let formSongs = [];
+    let listFormRanked = false;
+    let listFormItems = [];
+    let listEditorMode = 'write';
+    let listEditorReturnTab = 'lists';
+    let listDetailLayout = 'rows';
     let editorMode = 'write';
     let editorReturnTab = 'albums';
     let activeImageTarget = null;
+    let activeQuoteTarget = null;
+    let quotePickerTab = 'journal';
     let subType = 'rec';
     let lastSearchResults = [];
 
@@ -782,12 +996,43 @@
     }
     function plainExcerpt(text) {
       return String(text || '')
+        .replace(/\[\[(?:journal|list|album):[^\]|]+(?:\|([^\]]*))?\]\]/gi, (_, note) => note ? `“${note}” ` : '')
         .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
         .replace(/^#{1,3}\s+/gm, '')
         .replace(/^>\s+/gm, '')
         .replace(/(\*\*|\*|`)/g, '')
         .replace(/\s+/g, ' ')
         .trim();
+    }
+    // Copies text to the clipboard using execCommand('copy') for reliable iFrame/Safari support.
+    function copyTextToClipboard(text, successMsg = 'Copied!') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (ok) showToast(successMsg);
+        else showToast('Could not copy automatically');
+      } catch (e) {
+        showToast('Could not copy automatically');
+      }
+    }
+    // Builds a numeric release sort key (YYYYMMDD) matching releaseDate when aligned with year.
+    function getReleaseSortValue(a) {
+      const y = parseInt(a.year, 10);
+      const rd = String(a.releaseDate || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rd)) {
+        const rdYear = parseInt(rd.slice(0, 4), 10);
+        if (!y || rdYear === y) return parseInt(rd.replace(/-/g, ''), 10);
+      }
+      if (!Number.isNaN(y) && y > 0) return y * 10000;
+      return 0;
     }
     function getNormalizedTracks(a) {
       if (Array.isArray(a.tracks) && a.tracks.length) {
@@ -818,7 +1063,7 @@
     }
     function saveLocal() {
       try {
-        localStorage.setItem('arsiblancas_state', JSON.stringify({ albums, journalPosts, artistPhotos }));
+        localStorage.setItem('arsiblancas_state', JSON.stringify({ albums, journalPosts, lists, artistPhotos }));
       } catch (e) {}
     }
     function loadLocal() {
@@ -828,12 +1073,18 @@
           const d = JSON.parse(raw);
           albums = Array.isArray(d.albums) ? d.albums : SAMPLE_DATA.albums;
           journalPosts = Array.isArray(d.journalPosts) ? d.journalPosts : SAMPLE_DATA.journalPosts;
-          artistPhotos = d.artistPhotos || {};
+          lists = Array.isArray(d.lists) ? d.lists : [];
+          artistPhotos = d.artistPhotos ? { ...d.artistPhotos } : {};
+          if (Array.isArray(artistPhotos.__lists__) && !lists.length) {
+            lists = artistPhotos.__lists__;
+          }
+          delete artistPhotos.__lists__;
           return;
         }
       } catch (e) {}
       albums = JSON.parse(JSON.stringify(SAMPLE_DATA.albums));
       journalPosts = JSON.parse(JSON.stringify(SAMPLE_DATA.journalPosts));
+      lists = [];
       artistPhotos = {};
     }
 
@@ -845,7 +1096,14 @@
         if (data) {
           if (Array.isArray(data.albums) && data.albums.length) albums = data.albums;
           if (Array.isArray(data.journal_posts) && data.journal_posts.length) journalPosts = data.journal_posts;
-          if (data.artist_photos) artistPhotos = data.artist_photos;
+          const rawPhotos = data.artist_photos && typeof data.artist_photos === 'object' ? { ...data.artist_photos } : {};
+          if (Array.isArray(data.lists)) {
+            lists = data.lists;
+          } else if (Array.isArray(rawPhotos.__lists__)) {
+            lists = rawPhotos.__lists__;
+          }
+          delete rawPhotos.__lists__;
+          artistPhotos = rawPhotos;
           saveLocal();
           renderAll();
         }
@@ -853,10 +1111,29 @@
     }
     async function pushToSupabase() {
       if (!supabaseClient || !isAdmin) return;
+      const cleanPhotos = { ...artistPhotos };
+      delete cleanPhotos.__lists__;
+      const updatedAt = new Date().toISOString();
       try {
-        await supabaseClient.from('site_state').upsert({
-          id: 1, albums, journal_posts: journalPosts, artist_photos: artistPhotos, updated_at: new Date().toISOString()
+        // Prefer dedicated `lists` column when available in Supabase schema
+        const { error } = await supabaseClient.from('site_state').upsert({
+          id: 1,
+          albums,
+          journal_posts: journalPosts,
+          artist_photos: cleanPhotos,
+          lists,
+          updated_at: updatedAt
         });
+        if (error) {
+          // Graceful fallback: store lists inside artist_photos JSONB so sync never breaks without SQL migration
+          await supabaseClient.from('site_state').upsert({
+            id: 1,
+            albums,
+            journal_posts: journalPosts,
+            artist_photos: { ...cleanPhotos, __lists__: lists },
+            updated_at: updatedAt
+          });
+        }
       } catch (e) {}
     }
     async function loadSubmissions() {
@@ -919,20 +1196,32 @@
       const target = document.getElementById(`view-${tab}`);
       if (target) target.classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tab || (tab === 'journal-detail' && b.dataset.tab === 'journal'));
+        const isActive =
+          b.dataset.tab === tab ||
+          (tab === 'journal-detail' && b.dataset.tab === 'journal') ||
+          ((tab === 'list-detail' || tab === 'list-editor') && b.dataset.tab === 'lists');
+        b.classList.toggle('active', isActive);
       });
-      if (tab !== 'album-detail' && tab !== 'journal-detail' && tab !== 'album-editor') {
+      if (!['album-detail', 'journal-detail', 'album-editor', 'list-detail', 'list-editor'].includes(tab)) {
         previousTab = tab;
       }
-      if (tab !== 'album-editor') closeImageInserter();
+      if (tab !== 'album-editor' && tab !== 'list-editor') {
+        closeImageInserter();
+        closeQuotePicker();
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
       renderAll();
       if (tab === 'album-editor') {
         requestAnimationFrame(() => resizeAllEditorTextareas());
+      } else if (tab === 'list-editor') {
+        requestAnimationFrame(() => resizeAllListEditorTextareas());
       }
     }
     function goBackFromAlbum() {
-      switchTab(previousTab || 'albums');
+      switchTab(albumReturnTab || previousTab || 'albums');
+    }
+    function goBackFromJournal() {
+      switchTab(journalReturnTab || 'journal');
     }
 
     // --- JSONP HELPER FOR DEEZER ---
@@ -979,6 +1268,7 @@
             title: x.collectionName,
             artist: x.artistName,
             year: x.releaseDate ? x.releaseDate.slice(0, 4) : '',
+            releaseDate: x.releaseDate ? x.releaseDate.slice(0, 10) : '',
             trackCount: x.trackCount || 10,
             cover: x.artworkUrl100 ? x.artworkUrl100.replace('100x100bb', '600x600bb') : ''
           })))
@@ -1013,6 +1303,7 @@
       document.getElementById('form-title').value = r.title;
       document.getElementById('form-artist').value = r.artist;
       if (r.year) document.getElementById('form-year').value = r.year;
+      formReleaseDate = r.releaseDate || '';
       document.getElementById('form-tracks').value = r.trackCount || 10;
       document.getElementById('form-cover').value = r.cover || '';
       document.getElementById('api-search-results').innerHTML = '';
@@ -1022,7 +1313,10 @@
       let tracks = [];
       if (r.source === 'deezer') {
         const d = await jsonp(`https://api.deezer.com/album/${r.id}`);
-        if (d?.release_date && !r.year) document.getElementById('form-year').value = d.release_date.slice(0, 4);
+        if (d?.release_date) {
+          formReleaseDate = d.release_date;
+          if (!r.year) document.getElementById('form-year').value = d.release_date.slice(0, 4);
+        }
         if (d?.tracks?.data) tracks = d.tracks.data.map(t => ({ title: t.title, note: '', liked: true }));
       } else {
         try {
@@ -1099,9 +1393,12 @@
       const watchlist = albums.filter(a => a.status === 'watchlist');
       document.getElementById('nav-count-albums').textContent = listened.length;
       document.getElementById('nav-count-watchlist').textContent = watchlist.length;
+      const listCountEl = document.getElementById('nav-count-lists');
+      if (listCountEl) listCountEl.textContent = lists.length;
       renderHome();
       renderAlbums();
       renderWatchlist();
+      renderLists();
       renderTiers();
       renderArtists();
       renderCountries();
@@ -1109,6 +1406,7 @@
       renderInbox();
     }
 
+    // Populates the Home dashboard stats, favorites, recent listens, recent reviews, charts, and latest journal.
     function renderHome() {
       const listened = albums.filter(a => a.status === 'listened');
       const year2026 = listened.filter(a => getAlbumListens(a).some(d => d.startsWith('2026'))).length;
@@ -1149,6 +1447,7 @@
       document.getElementById('home-journal-empty').classList.toggle('hidden', latestJ.length > 0 || !isAdmin);
     }
 
+    // Renders the rating tier and release decade bar charts on the Home view.
     function renderMiniCharts(listened) {
       const ordered = [...TIERS].filter(t => t.id !== 'NR').reverse();
       const maxR = Math.max(1, ...ordered.map(t => listened.filter(a => a.tier === t.id).length));
@@ -1180,16 +1479,607 @@
         ? `<span>${decKeys[0]}</span><span>${decKeys[decKeys.length - 1]}</span>` : '';
     }
 
+    function toggleAlbumSortDir() {
+      albumSortDir = albumSortDir === 'desc' ? 'asc' : 'desc';
+      const btn = document.getElementById('albums-sort-toggle');
+      const lbl = document.getElementById('albums-sort-label');
+      if (btn) btn.textContent = albumSortDir === 'desc' ? 'Release Date ↓' : 'Release Date ↑';
+      if (lbl) lbl.textContent = albumSortDir === 'desc'
+        ? 'Sorted by release date · newest first'
+        : 'Sorted by release date · oldest first';
+      renderAlbums();
+    }
+
     function renderAlbums() {
       const q = (document.getElementById('search-albums').value || '').toLowerCase();
-      const list = albums.filter(a => a.status === 'listened' && (
-        a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || (a.country || '').toLowerCase().includes(q)
-      ));
+      const list = albums
+        .filter(a => a.status === 'listened' && (
+          a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || (a.country || '').toLowerCase().includes(q)
+        ))
+        .slice()
+        .sort((a, b) => {
+          const va = getReleaseSortValue(a);
+          const vb = getReleaseSortValue(b);
+          if (va === 0 && vb === 0) return String(a.title || '').localeCompare(String(b.title || ''));
+          if (va === 0) return 1;  // Keep undated albums at the bottom in both directions
+          if (vb === 0) return -1;
+          if (va !== vb) return albumSortDir === 'desc' ? vb - va : va - vb;
+          return String(a.title || '').localeCompare(String(b.title || ''));
+        });
       document.getElementById('albums-grid').innerHTML = list.map(renderAlbumCard).join('');
     }
     function renderWatchlist() {
       document.getElementById('watchlist-grid').innerHTML = albums.filter(a => a.status === 'watchlist').map(renderAlbumCard).join('');
     }
+
+    // --- LISTS (CURATED COLLECTIONS) ---
+    function getListAlbums(list) {
+      if (!list || !Array.isArray(list.items)) return [];
+      return list.items
+        .map(it => {
+          const album = albums.find(a => a.id === it.albumId);
+          return album ? { album, note: it.note || '' } : null;
+        })
+        .filter(Boolean);
+    }
+
+    function renderListCollageHTML(list) {
+      const covers = getListAlbums(list).slice(0, 4).map(x => x.album.cover || 'https://placehold.co/240x240/141418/52525b?text=—');
+      if (!covers.length) {
+        return `<div class="h-36 bg-bg border-b border-border flex items-center justify-center font-mono text-[10px] uppercase tracking-widest text-inkMuted">Empty List</div>`;
+      }
+      if (covers.length < 4) {
+        return `
+        <div class="grid h-36 bg-bg border-b border-border overflow-hidden" style="grid-template-columns:repeat(${covers.length}, minmax(0, 1fr))">
+          ${covers.map(c => `<img src="${escapeHTML(c)}" alt="" onerror="this.src='https://placehold.co/240x240/141418/52525b?text=—'" class="w-full h-full object-cover" />`).join('')}
+        </div>`;
+      }
+      return `
+      <div class="grid grid-cols-4 h-36 bg-bg border-b border-border overflow-hidden">
+        ${covers.map(c => `<img src="${escapeHTML(c)}" alt="" onerror="this.src='https://placehold.co/240x240/141418/52525b?text=—'" class="w-full h-full object-cover" />`).join('')}
+      </div>`;
+    }
+
+    function renderLists() {
+      const grid = document.getElementById('lists-grid');
+      const empty = document.getElementById('lists-empty');
+      if (!grid || !empty) return;
+      const q = (document.getElementById('search-lists')?.value || '').trim().toLowerCase();
+      const filtered = lists.filter(l => {
+        if (!q) return true;
+        if ((l.title || '').toLowerCase().includes(q)) return true;
+        if ((l.tag || '').toLowerCase().includes(q)) return true;
+        if ((l.description || '').toLowerCase().includes(q)) return true;
+        return getListAlbums(l).some(({ album }) =>
+          (album.title || '').toLowerCase().includes(q) || (album.artist || '').toLowerCase().includes(q)
+        );
+      });
+
+      empty.classList.toggle('hidden', filtered.length > 0);
+      grid.innerHTML = filtered.map(l => {
+        const count = getListAlbums(l).length;
+        const excerpt = plainExcerpt(l.description);
+        return `
+        <button type="button" onclick="openListDetail('${escapeHTML(l.id)}')" class="group text-left bg-surface border border-border rounded overflow-hidden hover:border-zinc-500 transition flex flex-col">
+          ${renderListCollageHTML(l)}
+          <div class="p-4 flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+              <span>${escapeHTML(l.tag || 'List')}${l.ranked ? ' · Ranked' : ''}</span>
+              <span>${count} album${count === 1 ? '' : 's'}</span>
+            </div>
+            <h3 class="font-bold text-lg leading-snug text-ink group-hover:text-white">${escapeHTML(l.title)}</h3>
+            ${excerpt ? `<p class="text-xs text-zinc-400 line-clamp-2 flex-1">${escapeHTML(excerpt)}</p>` : `<p class="text-xs text-inkMuted/60 italic flex-1">${escapeHTML(l.date || '')}</p>`}
+            ${l.date ? `<div class="pt-1 font-mono text-[10px] text-inkMuted">${escapeHTML(l.date)}</div>` : ''}
+          </div>
+        </button>`;
+      }).join('');
+    }
+
+    function setListDetailLayout(mode) {
+      listDetailLayout = mode;
+      const list = lists.find(x => x.id === currentListId);
+      if (list) {
+        document.getElementById('ldetail-article-content').innerHTML = buildListArticleHTML(list, 'detail');
+      }
+    }
+
+    function buildListArticleHTML(list, prefix = 'detail') {
+      const resolved = getListAlbums(list);
+      const hasDesc = list.description && list.description.trim().length > 0;
+      const isGrid = prefix === 'detail' && listDetailLayout === 'grid';
+
+      const bodyHTML = resolved.length
+        ? (isGrid
+          ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              ${resolved.map(({ album }, idx) => {
+                const t = TIER_MAP[album.tier] || TIER_MAP.NR;
+                const cover = album.cover || 'https://placehold.co/400x400/141418/52525b?text=NO+COVER';
+                return `
+                <button type="button" onclick="openDetail('${escapeHTML(album.id)}')" class="group text-left bg-bg border border-border rounded overflow-hidden hover:border-zinc-500 transition flex flex-col">
+                  <div class="relative aspect-square w-full bg-surface overflow-hidden">
+                    <img src="${escapeHTML(cover)}" alt="${escapeHTML(album.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    ${list.ranked ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/80 border border-white/15 font-mono text-[10px] font-bold text-ink">${String(idx + 1).padStart(2, '0')}</span>` : ''}
+                    ${album.status === 'listened' ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded font-mono text-[10px] font-bold" style="background:${t.bg};color:${t.color};border:1px solid ${t.border}">${t.id}</span>` : ''}
+                  </div>
+                  <div class="p-2.5">
+                    <div class="text-xs font-semibold truncate">${escapeHTML(album.title)}</div>
+                    <div class="font-mono text-[10px] text-inkMuted truncate mt-0.5">${escapeHTML(album.artist)}${album.year ? ' · ' + album.year : ''}</div>
+                  </div>
+                </button>`;
+              }).join('')}
+            </div>`
+          : `<div class="divide-y divide-border/80">
+              ${resolved.map(({ album, note }, idx) => {
+                const t = TIER_MAP[album.tier] || TIER_MAP.NR;
+                const cover = album.cover || 'https://placehold.co/200x200/141418/52525b?text=—';
+                const clickable = prefix === 'detail';
+                return `
+                <div class="py-4 first:pt-0 last:pb-0 flex gap-4 items-start">
+                  ${list.ranked ? `<div class="font-mono text-sm font-bold text-inkMuted w-7 shrink-0 pt-1">${String(idx + 1).padStart(2, '0')}</div>` : ''}
+                  <button type="button" ${clickable ? `onclick="openDetail('${escapeHTML(album.id)}')"` : ''} class="shrink-0 rounded overflow-hidden border border-border hover:border-zinc-500 transition bg-bg">
+                    <img src="${escapeHTML(cover)}" alt="${escapeHTML(album.title)}" class="w-16 h-16 sm:w-20 sm:h-20 object-cover" />
+                  </button>
+                  <div class="min-w-0 flex-1 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <button type="button" ${clickable ? `onclick="openDetail('${escapeHTML(album.id)}')"` : ''} class="text-left group min-w-0">
+                        <div class="text-sm sm:text-base font-bold text-ink group-hover:underline truncate">${escapeHTML(album.title)}</div>
+                        <div class="font-mono text-[11px] text-inkMuted">${escapeHTML(album.artist)}${album.year ? ' · ' + album.year : ''}${album.country ? ' · ' + escapeHTML(album.country) : ''}</div>
+                      </button>
+                      ${album.status === 'listened' ? `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0" style="background:${t.bg};color:${t.color};border:1px solid ${t.border}">${t.id}</span>` : `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] text-inkMuted border border-border shrink-0">Watchlist</span>`}
+                    </div>
+                    ${note && note.trim() ? `<div class="text-xs sm:text-sm text-zinc-300 leading-relaxed pt-1 space-y-2">${formatJournalBody(note)}</div>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>`)
+        : `<p class="font-mono text-xs text-inkMuted italic text-center py-8 border border-dashed border-border rounded">No albums in this list yet.</p>`;
+
+      return `
+        ${renderListCollageHTML(list)}
+        <div class="p-6 sm:p-8 border-b border-border space-y-4">
+          <div class="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+            <span class="px-2 py-0.5 border border-border rounded">${escapeHTML(list.tag || 'List')}</span>
+            <span>${resolved.length} album${resolved.length === 1 ? '' : 's'}</span>
+            ${list.ranked ? '<span class="text-ink">Ranked</span>' : ''}
+            ${list.date ? `<span class="ml-auto">${escapeHTML(list.date)}</span>` : ''}
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold leading-tight">${escapeHTML(list.title || 'Untitled List')}</h1>
+          ${hasDesc ? `<div class="text-sm sm:text-[15px] leading-relaxed text-zinc-300 space-y-4">${formatJournalBody(list.description)}</div>` : ''}
+        </div>
+        <div class="p-6 sm:p-8 space-y-5">
+          <div class="flex items-center justify-between gap-3 border-b border-dashed border-border pb-2.5">
+            <h2 class="font-mono text-xs uppercase tracking-[0.18em] text-inkMuted">Tracklist of Records</h2>
+            ${prefix === 'detail' && resolved.length ? `
+              <div class="inline-flex border border-border rounded overflow-hidden">
+                <button type="button" onclick="setListDetailLayout('rows')" class="px-2.5 py-1 font-mono text-[10px] ${!isGrid ? 'bg-ink text-bg font-bold' : 'text-inkMuted hover:text-ink'}">List</button>
+                <button type="button" onclick="setListDetailLayout('grid')" class="px-2.5 py-1 font-mono text-[10px] ${isGrid ? 'bg-ink text-bg font-bold' : 'text-inkMuted hover:text-ink'}">Grid</button>
+              </div>` : ''}
+          </div>
+          ${bodyHTML}
+        </div>
+      `;
+    }
+
+    function openListDetail(id) {
+      const list = lists.find(x => x.id === id);
+      if (!list) return;
+      currentListId = id;
+      document.getElementById('ldetail-article-content').innerHTML = buildListArticleHTML(list, 'detail');
+      renderBacklinks('ldetail-backlinks', 'list', id);
+      switchTab('list-detail');
+    }
+
+    function renderBacklinks(containerId, type, id) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const needle = `[[${type}:${id}`;
+      const refs = [];
+
+      journalPosts.forEach(p => {
+        if (String(p.body || '').includes(needle) && !(type === 'journal' && p.id === id)) {
+          refs.push({ kind: 'Journal', title: p.title, onclick: `openJournalDetail('${escapeHTML(p.id)}')` });
+        }
+      });
+      lists.forEach(l => {
+        const inDesc = String(l.description || '').includes(needle);
+        const inNotes = (l.items || []).some(it => String(it.note || '').includes(needle));
+        if ((inDesc || inNotes) && !(type === 'list' && l.id === id)) {
+          refs.push({ kind: 'List', title: l.title, onclick: `openListDetail('${escapeHTML(l.id)}')` });
+        }
+      });
+      albums.forEach(a => {
+        const inRev = String(a.review || '').includes(needle);
+        const inTracks = getNormalizedTracks(a).some(t => String(t.note || '').includes(needle));
+        if ((inRev || inTracks) && !(type === 'album' && a.id === id)) {
+          refs.push({ kind: 'Album', title: `${a.title} — ${a.artist}`, onclick: `openDetail('${escapeHTML(a.id)}')` });
+        }
+      });
+
+      if (!refs.length) {
+        el.classList.add('hidden');
+        el.innerHTML = '';
+        return;
+      }
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-inkMuted">Quoted / Referenced In</div>
+        <div class="flex flex-wrap gap-2">
+          ${refs.map(r => `
+            <button type="button" onclick="${r.onclick}" class="inline-flex items-center gap-2 px-3 py-1.5 bg-bg border border-border rounded text-xs hover:border-zinc-500 transition">
+              <span class="font-mono text-[10px] uppercase text-inkMuted">${r.kind}</span>
+              <span class="text-zinc-200 font-medium">${escapeHTML(r.title)}</span>
+            </button>
+          `).join('')}
+        </div>`;
+    }
+
+    function openListEditor(list = null) {
+      listEditorReturnTab = currentTab !== 'list-editor' ? currentTab : 'lists';
+      editingListId = list ? list.id : null;
+      document.getElementById('list-editor-heading-label').textContent = list ? `Editing: ${list.title}` : 'New List';
+      document.getElementById('lform-title').value = list?.title || '';
+      document.getElementById('lform-tag').value = list?.tag || 'Collection';
+      document.getElementById('lform-date').value = list?.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('lform-desc').value = list?.description || '';
+      listFormRanked = !!list?.ranked;
+      document.getElementById('lform-ranked').checked = listFormRanked;
+      listFormItems = list && Array.isArray(list.items)
+        ? list.items.filter(it => albums.some(a => a.id === it.albumId)).map(it => ({ albumId: it.albumId, note: it.note || '' }))
+        : [];
+      document.getElementById('list-album-picker-search').value = '';
+      renderListAlbumPicker();
+      renderListFormItems();
+      updateListEditorStats();
+      setListEditorMode('write');
+      switchTab('list-editor');
+    }
+
+    function editCurrentList() {
+      const list = lists.find(x => x.id === currentListId);
+      if (list) openListEditor(list);
+    }
+
+    function closeListEditor() {
+      closeImageInserter();
+      closeQuotePicker();
+      switchTab(listEditorReturnTab || 'lists');
+    }
+
+    function resizeAllListEditorTextareas() {
+      const desc = document.getElementById('lform-desc');
+      if (desc) autoResizeTextarea(desc);
+      document.querySelectorAll('#list-form-items textarea').forEach(el => autoResizeTextarea(el));
+    }
+
+    function setListEditorMode(mode) {
+      listEditorMode = mode;
+      const grid = document.getElementById('list-editor-layout-grid');
+      const writePane = document.getElementById('list-editor-write-pane');
+      const previewPane = document.getElementById('list-editor-preview-pane');
+
+      ['write', 'split', 'preview'].forEach(m => {
+        const btn = document.getElementById(`lmode-btn-${m}`);
+        if (btn) btn.classList.toggle('active', m === mode);
+      });
+
+      if (mode === 'write') {
+        grid.className = 'max-w-4xl mx-auto grid grid-cols-1 gap-8 items-start';
+        writePane.classList.remove('hidden');
+        previewPane.classList.add('hidden');
+        requestAnimationFrame(() => resizeAllListEditorTextareas());
+      } else if (mode === 'preview') {
+        grid.className = 'max-w-3xl mx-auto grid grid-cols-1 gap-8 items-start';
+        writePane.classList.add('hidden');
+        previewPane.classList.remove('hidden');
+        previewPane.className = 'min-w-0';
+        updateListEditorPreview();
+      } else {
+        grid.className = 'max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-start';
+        writePane.classList.remove('hidden');
+        previewPane.classList.remove('hidden');
+        previewPane.className = 'min-w-0 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto';
+        updateListEditorPreview();
+        requestAnimationFrame(() => resizeAllListEditorTextareas());
+      }
+    }
+
+    function getDraftListObject() {
+      return {
+        id: editingListId || 'preview-list',
+        title: document.getElementById('lform-title').value.trim() || 'Untitled List',
+        tag: document.getElementById('lform-tag').value.trim() || 'Collection',
+        date: document.getElementById('lform-date').value || '',
+        ranked: listFormRanked,
+        description: document.getElementById('lform-desc').value,
+        items: listFormItems.slice()
+      };
+    }
+
+    function updateListEditorStats() {
+      const wc = countWords(document.getElementById('lform-desc')?.value || '');
+      const wcEl = document.getElementById('list-desc-wordcount');
+      if (wcEl) wcEl.textContent = `${wc} word${wc === 1 ? '' : 's'}`;
+      const cEl = document.getElementById('list-editor-count');
+      if (cEl) cEl.textContent = `${listFormItems.length} album${listFormItems.length === 1 ? '' : 's'}`;
+    }
+
+    function scheduleListPreviewUpdate() {
+      if (listEditorMode === 'write') return;
+      clearTimeout(window._listPreviewTimer);
+      window._listPreviewTimer = setTimeout(updateListEditorPreview, 120);
+    }
+
+    function updateListEditorPreview() {
+      const el = document.getElementById('list-editor-preview-content');
+      if (!el) return;
+      el.innerHTML = buildListArticleHTML(getDraftListObject(), 'preview');
+    }
+
+    function renderListAlbumPicker() {
+      const box = document.getElementById('list-album-picker-results');
+      if (!box) return;
+      const q = (document.getElementById('list-album-picker-search')?.value || '').trim().toLowerCase();
+      const addedSet = new Set(listFormItems.map(it => it.albumId));
+      const matches = albums
+        .filter(a => !q || (a.title || '').toLowerCase().includes(q) || (a.artist || '').toLowerCase().includes(q) || String(a.year || '').includes(q))
+        .slice()
+        .sort((a, b) => getReleaseSortValue(b) - getReleaseSortValue(a));
+
+      if (!matches.length) {
+        box.innerHTML = `<div class="col-span-2 font-mono text-xs text-inkMuted py-3 text-center">No matching albums in your archive yet.</div>`;
+        return;
+      }
+      box.innerHTML = matches.map(a => {
+        const added = addedSet.has(a.id);
+        const cover = a.cover || 'https://placehold.co/80x80/141418/52525b?text=—';
+        return `
+        <button type="button" ${added ? 'disabled' : `onclick="addAlbumToListForm('${escapeHTML(a.id)}')"`} class="flex items-center gap-2.5 p-2 border border-border rounded text-left transition ${added ? 'bg-surface/40 opacity-50 cursor-default' : 'bg-bg hover:bg-surfaceHover hover:border-zinc-500'}">
+          <img src="${escapeHTML(cover)}" class="w-10 h-10 object-cover rounded shrink-0 bg-surface" />
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold truncate">${escapeHTML(a.title)}</div>
+            <div class="font-mono text-[10px] text-inkMuted truncate">${escapeHTML(a.artist)}${a.year ? ' · ' + a.year : ''}</div>
+          </div>
+          <span class="font-mono text-[10px] shrink-0 ${added ? 'text-emerald-400' : 'text-inkMuted'}">${added ? 'Added' : '+ Add'}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function addAlbumToListForm(albumId) {
+      if (listFormItems.some(it => it.albumId === albumId)) return;
+      listFormItems.push({ albumId, note: '' });
+      renderListAlbumPicker();
+      renderListFormItems();
+      scheduleListPreviewUpdate();
+    }
+
+    function moveListFormItem(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= listFormItems.length) return;
+      const tmp = listFormItems[idx];
+      listFormItems[idx] = listFormItems[target];
+      listFormItems[target] = tmp;
+      renderListFormItems();
+      scheduleListPreviewUpdate();
+    }
+
+    function removeListFormItem(idx) {
+      listFormItems.splice(idx, 1);
+      renderListAlbumPicker();
+      renderListFormItems();
+      scheduleListPreviewUpdate();
+    }
+
+    function updateListItemNote(idx, value, el = null) {
+      if (!listFormItems[idx]) return;
+      listFormItems[idx].note = value;
+      if (el) autoResizeTextarea(el);
+      scheduleListPreviewUpdate();
+    }
+
+    function renderListFormItems() {
+      const box = document.getElementById('list-form-items');
+      if (!box) return;
+      updateListEditorStats();
+      if (!listFormItems.length) {
+        box.innerHTML = `<div class="text-xs font-mono text-inkMuted text-center py-6 border border-dashed border-border rounded">Select albums above to start building your list.</div>`;
+        return;
+      }
+      box.innerHTML = listFormItems.map((it, i) => {
+        const a = albums.find(x => x.id === it.albumId);
+        if (!a) return '';
+        const cover = a.cover || 'https://placehold.co/100x100/141418/52525b?text=—';
+        return `
+        <div class="bg-bg/70 border border-border rounded p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            ${listFormRanked ? `<span class="font-mono text-xs font-bold text-inkMuted w-6 shrink-0">${String(i + 1).padStart(2, '0')}</span>` : ''}
+            <img src="${escapeHTML(cover)}" class="w-12 h-12 object-cover rounded border border-border shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-ink truncate">${escapeHTML(a.title)}</div>
+              <div class="font-mono text-[10px] text-inkMuted truncate">${escapeHTML(a.artist)}${a.year ? ' · ' + a.year : ''}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="openQuotePicker('list-item-note-${i}')" title="Quote a post or entry" class="toolbar-btn">+ Quote</button>
+              <button type="button" onclick="moveListFormItem(${i}, -1)" class="toolbar-btn ${i === 0 ? 'opacity-30 pointer-events-none' : ''}">↑</button>
+              <button type="button" onclick="moveListFormItem(${i}, 1)" class="toolbar-btn ${i === listFormItems.length - 1 ? 'opacity-30 pointer-events-none' : ''}">↓</button>
+              <button type="button" onclick="removeListFormItem(${i})" class="toolbar-btn hover:text-red-400">×</button>
+            </div>
+          </div>
+          <textarea id="list-item-note-${i}" rows="${it.note ? 2 : 1}" placeholder="Optional note about why this album is in the list..." oninput="updateListItemNote(${i}, this.value, this)" class="editor-textarea min-h-[44px] text-sm">${escapeHTML(it.note || '')}</textarea>
+        </div>`;
+      }).join('');
+      requestAnimationFrame(() => resizeAllListEditorTextareas());
+    }
+
+    function saveList() {
+      const title = document.getElementById('lform-title').value.trim();
+      if (!title) return showToast('List title is required');
+      const payload = {
+        title,
+        tag: document.getElementById('lform-tag').value.trim() || 'Collection',
+        date: document.getElementById('lform-date').value || new Date().toISOString().slice(0, 10),
+        ranked: listFormRanked,
+        description: document.getElementById('lform-desc').value.trim(),
+        items: listFormItems.map(it => ({ albumId: it.albumId, note: String(it.note || '').trim() }))
+      };
+      let savedId = editingListId;
+      if (editingListId) {
+        const idx = lists.findIndex(x => x.id === editingListId);
+        if (idx >= 0) lists[idx] = { ...lists[idx], ...payload };
+      } else {
+        savedId = 'list-' + Date.now();
+        lists.unshift({ id: savedId, ...payload });
+      }
+      saveLocal();
+      pushToSupabase();
+      renderAll();
+      showToast('List saved');
+      openListDetail(savedId);
+    }
+
+    function deleteCurrentList() {
+      if (!currentListId) return;
+      lists = lists.filter(x => x.id !== currentListId);
+      saveLocal();
+      pushToSupabase();
+      renderAll();
+      switchTab('lists');
+      showToast('List deleted');
+    }
+
+    // --- QUOTING / EMBEDDING SYSTEM ---
+    function copyEntityQuote(type, id) {
+      if (!id) return;
+      const sel = String(window.getSelection ? window.getSelection() : '').trim().replace(/[\r\n]+/g, ' ').replace(/\|/g, '/').replace(/\]\]/g, ')');
+      const token = sel ? `[[${type}:${id}|${sel.slice(0, 320)}]]` : `[[${type}:${id}]]`;
+      copyTextToClipboard(token, 'Quote tag copied! Paste it in any Journal, List, or Album.');
+    }
+
+    function openQuotePicker(targetId) {
+      activeQuoteTarget = targetId;
+      document.getElementById('quote-picker-search').value = '';
+      document.getElementById('quote-picker-excerpt').value = '';
+      setQuotePickerTab('journal');
+      document.getElementById('modal-quote-picker').classList.remove('hidden');
+      document.getElementById('quote-picker-search').focus();
+    }
+    function closeQuotePicker() {
+      activeQuoteTarget = null;
+      document.getElementById('modal-quote-picker').classList.add('hidden');
+    }
+    function setQuotePickerTab(tab) {
+      quotePickerTab = tab;
+      ['journal', 'list', 'album'].forEach(t => {
+        const btn = document.getElementById(`qtab-${t}`);
+        if (!btn) return;
+        btn.className = t === tab
+          ? 'py-1.5 rounded font-mono text-[11px] bg-ink text-bg font-bold'
+          : 'py-1.5 rounded font-mono text-[11px] text-inkMuted hover:text-ink';
+      });
+      renderQuotePickerItems();
+    }
+    function renderQuotePickerItems() {
+      const box = document.getElementById('quote-picker-list');
+      if (!box) return;
+      const q = (document.getElementById('quote-picker-search')?.value || '').trim().toLowerCase();
+      let rows = [];
+      if (quotePickerTab === 'journal') {
+        rows = journalPosts
+          .filter(p => !q || (p.title || '').toLowerCase().includes(q) || (p.body || '').toLowerCase().includes(q))
+          .map(p => ({ id: p.id, title: p.title, meta: `${p.tag || 'Thought'} · ${p.date || ''}` }));
+      } else if (quotePickerTab === 'list') {
+        rows = lists
+          .filter(l => !q || (l.title || '').toLowerCase().includes(q) || (l.tag || '').toLowerCase().includes(q))
+          .map(l => ({ id: l.id, title: l.title, meta: `${l.tag || 'List'} · ${getListAlbums(l).length} albums` }));
+      } else {
+        rows = albums
+          .filter(a => !q || (a.title || '').toLowerCase().includes(q) || (a.artist || '').toLowerCase().includes(q))
+          .map(a => ({ id: a.id, title: a.title, meta: `${a.artist}${a.year ? ' · ' + a.year : ''}` }));
+      }
+      if (!rows.length) {
+        box.innerHTML = `<div class="font-mono text-xs text-inkMuted text-center py-6 border border-dashed border-border rounded">No matching entries found.</div>`;
+        return;
+      }
+      box.innerHTML = rows.map(r => `
+        <button type="button" onclick="confirmQuoteInsert('${quotePickerTab}', '${escapeHTML(r.id)}')" class="w-full text-left p-3 bg-bg border border-border rounded hover:border-zinc-500 hover:bg-surfaceHover transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-ink truncate">${escapeHTML(r.title)}</div>
+            <div class="font-mono text-[10px] text-inkMuted truncate mt-0.5">${escapeHTML(r.meta)}</div>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-300 shrink-0">Insert →</span>
+        </button>`).join('');
+    }
+    function confirmQuoteInsert(type, id) {
+      const targetId = activeQuoteTarget;
+      const custom = (document.getElementById('quote-picker-excerpt').value || '')
+        .trim()
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/\|/g, '/')
+        .replace(/\]\]/g, ')');
+      closeQuotePicker();
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const token = custom ? `\n\n[[${type}:${id}|${custom}]]\n\n` : `\n\n[[${type}:${id}]]\n\n`;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + token + el.value.slice(end);
+      el.focus();
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function renderEmbeddedQuoteCard(type, rawId, escapedCustomNote) {
+      const id = String(rawId || '').trim();
+      const custom = String(escapedCustomNote || '').trim();
+      if (type === 'journal') {
+        const p = journalPosts.find(x => x.id === id);
+        if (!p) return `<div class="border-l-2 border-border pl-4 py-2 font-mono text-xs text-inkMuted italic">Referenced journal post not found.</div>`;
+        const text = custom || escapeHTML(plainExcerpt(p.body).slice(0, 220)) + (plainExcerpt(p.body).length > 220 ? '…' : '');
+        return `
+        <button type="button" onclick="openJournalDetail('${escapeHTML(p.id)}')" class="w-full text-left my-4 p-4 bg-bg/90 border border-border border-l-2 border-l-zinc-400 rounded hover:border-zinc-500 transition space-y-2 block">
+          <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-widest text-inkMuted">
+            <span>❝ Journal · ${escapeHTML(p.tag || 'Thought')}</span>
+            <span>${escapeHTML(p.date || '')}</span>
+          </div>
+          <div class="text-sm font-bold text-ink">${escapeHTML(p.title)}</div>
+          ${text ? `<p class="text-xs text-zinc-400 italic leading-relaxed">${text}</p>` : ''}
+        </button>`;
+      }
+      if (type === 'list') {
+        const l = lists.find(x => x.id === id);
+        if (!l) return `<div class="border-l-2 border-border pl-4 py-2 font-mono text-xs text-inkMuted italic">Referenced list not found.</div>`;
+        const items = getListAlbums(l);
+        const thumbs = items.slice(0, 3).map(x => `<img src="${escapeHTML(x.album.cover || 'https://placehold.co/60x60/141418/52525b?text=—')}" class="w-8 h-8 object-cover rounded-sm border border-border" />`).join('');
+        const text = custom || escapeHTML(plainExcerpt(l.description).slice(0, 160));
+        return `
+        <button type="button" onclick="openListDetail('${escapeHTML(l.id)}')" class="w-full text-left my-4 p-4 bg-bg/90 border border-border border-l-2 border-l-zinc-400 rounded hover:border-zinc-500 transition space-y-2 block">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-mono text-[10px] uppercase tracking-widest text-inkMuted">List · ${items.length} album${items.length === 1 ? '' : 's'}</div>
+            ${thumbs ? `<div class="flex -space-x-1">${thumbs}</div>` : ''}
+          </div>
+          <div class="text-sm font-bold text-ink">${escapeHTML(l.title)}</div>
+          ${text ? `<p class="text-xs text-zinc-400 leading-relaxed">${text}</p>` : ''}
+        </button>`;
+      }
+      if (type === 'album') {
+        const a = albums.find(x => x.id === id);
+        if (!a) return `<div class="border-l-2 border-border pl-4 py-2 font-mono text-xs text-inkMuted italic">Referenced album not found.</div>`;
+        const t = TIER_MAP[a.tier] || TIER_MAP.NR;
+        const text = custom || escapeHTML(plainExcerpt(a.review).slice(0, 160));
+        return `
+        <button type="button" onclick="openDetail('${escapeHTML(a.id)}')" class="w-full text-left my-4 p-3.5 bg-bg/90 border border-border border-l-2 border-l-zinc-400 rounded hover:border-zinc-500 transition flex items-start gap-3.5">
+          <img src="${escapeHTML(a.cover || 'https://placehold.co/100x100/141418/52525b?text=—')}" class="w-14 h-14 object-cover rounded border border-border shrink-0" />
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-bold text-ink truncate">${escapeHTML(a.title)}</div>
+              ${a.status === 'listened' ? `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0" style="background:${t.bg};color:${t.color};border:1px solid ${t.border}">${t.id}</span>` : ''}
+            </div>
+            <div class="font-mono text-[10px] text-inkMuted">${escapeHTML(a.artist)}${a.year ? ' · ' + a.year : ''}</div>
+            ${text ? `<p class="text-xs text-zinc-400 italic leading-relaxed line-clamp-2">${text}</p>` : ''}
+          </div>
+        </button>`;
+      }
+      return '';
+    }
+
     function renderTiers() {
       const listened = albums.filter(a => a.status === 'listened');
       document.getElementById('tiers-container').innerHTML = TIERS.map(t => {
@@ -1409,6 +2299,13 @@
           blocks.push(`<figure class="my-5"><img src="${img[2]}" alt="${img[1]}" class="w-full rounded border border-border bg-bg" />${img[1] ? `<figcaption class="font-mono text-[10px] text-inkMuted mt-2">${img[1]}</figcaption>` : ''}</figure>`);
           continue;
         }
+        const embed = trimmed.match(/^\[\[(journal|list|album):([^\]|]+)(?:\|([^\]]*))?\]\]$/i);
+        if (embed) {
+          flushPara();
+          flushQuote();
+          blocks.push(renderEmbeddedQuoteCard(embed[1].toLowerCase(), embed[2], embed[3] || ''));
+          continue;
+        }
         flushQuote();
         para.push(rawLine);
       }
@@ -1419,6 +2316,9 @@
     function openJournalDetail(id) {
       const p = journalPosts.find(x => x.id === id);
       if (!p) return;
+      if (currentTab !== 'journal-detail') {
+        journalReturnTab = currentTab === 'journal-detail' ? 'journal' : currentTab;
+      }
       currentJournalId = id;
       p.views = (p.views || 0) + 1;
       saveLocal();
@@ -1432,6 +2332,7 @@
       const liked = getLikedJournalIds().includes(id);
       document.getElementById('jdetail-like-icon').textContent = liked ? '♥' : '♡';
       document.getElementById('jdetail-like-count').textContent = (p.likes || 0) > 0 ? p.likes : '';
+      renderBacklinks('jdetail-backlinks', 'journal', id);
       switchTab('journal-detail');
     }
     function openJournalModal(post = null) {
@@ -1733,6 +2634,9 @@
         </div>` : '';
 
       const hasTracksSection = essayTracks.length > 0 || compactLikedTracks.length > 0;
+      const inLists = prefix === 'detail'
+        ? lists.filter(l => (l.items || []).some(it => it.albumId === a.id))
+        : [];
 
       return `
         <div class="p-6 sm:p-8 border-b border-border flex flex-col sm:flex-row gap-6 items-start">
@@ -1746,6 +2650,11 @@
             <h1 class="text-2xl sm:text-3xl font-bold leading-tight">${escapeHTML(a.title)}</h1>
             <p class="font-mono text-xs text-inkMuted">${escapeHTML(a.artist)}${a.year ? ' · ' + a.year : ''}${a.country ? ' · ' + escapeHTML(a.country) : ''}</p>
             <p class="font-mono text-xs text-zinc-300 pt-1">${likedTracks.length}/${total} tracks liked (${pct}%)</p>
+            ${inLists.length ? `
+              <div class="flex flex-wrap items-center gap-1.5 pt-2">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-inkMuted mr-1">In Lists:</span>
+                ${inLists.map(l => `<button type="button" onclick="openListDetail('${escapeHTML(l.id)}')" class="px-2 py-0.5 bg-bg border border-border rounded font-mono text-[10px] text-zinc-300 hover:border-zinc-500 hover:text-ink transition">${escapeHTML(l.title)}</button>`).join('')}
+              </div>` : ''}
           </div>
         </div>
 
@@ -1932,6 +2841,7 @@
       formStatus = 'listened';
       formTier = 'A';
       formFavorite = false;
+      formReleaseDate = '';
       formSongs = [];
       setFormStatus(formStatus);
       updateFormFavButton();
@@ -1953,6 +2863,10 @@
       const artist = document.getElementById('form-artist').value.trim();
       if (!title || !artist) return showToast('Title and Artist are required');
       const d = document.getElementById('form-date').value;
+      const yearVal = parseInt(document.getElementById('form-year').value, 10) || '';
+      const validReleaseDate = (formReleaseDate && (!yearVal || formReleaseDate.startsWith(String(yearVal))))
+        ? formReleaseDate
+        : '';
       const cleanTracks = formSongs
         .map(s => ({
           title: String(s.title || '').trim(),
@@ -1967,7 +2881,8 @@
         favorite: formFavorite,
         title,
         artist,
-        year: parseInt(document.getElementById('form-year').value, 10) || '',
+        year: yearVal,
+        releaseDate: validReleaseDate,
         trackCount: parseInt(document.getElementById('form-tracks').value, 10) || Math.max(10, cleanTracks.length),
         country: document.getElementById('form-country').value.trim() || 'International',
         cover: document.getElementById('form-cover').value.trim(),
@@ -1996,6 +2911,9 @@
     function openDetail(id) {
       const a = albums.find(x => x.id === id);
       if (!a) return;
+      if (currentTab !== 'album-detail' && currentTab !== 'album-editor') {
+        albumReturnTab = currentTab;
+      }
       currentDetailId = id;
       document.getElementById('adetail-article-content').innerHTML = buildAlbumArticleHTML(a, 'detail');
       const favBtn = document.getElementById('adetail-fav-btn');
@@ -2037,6 +2955,7 @@
       formStatus = a.status || 'listened';
       formTier = a.tier || 'NR';
       formFavorite = !!a.favorite;
+      formReleaseDate = a.releaseDate || '';
       formSongs = getNormalizedTracks(a);
       setFormStatus(formStatus);
       updateFormFavButton();
@@ -2049,6 +2968,9 @@
 
     function deleteAlbum(id) {
       albums = albums.filter(x => x.id !== id);
+      lists.forEach(l => {
+        if (Array.isArray(l.items)) l.items = l.items.filter(it => it.albumId !== id);
+      });
       saveLocal();
       pushToSupabase();
       renderAll();
